@@ -1,1 +1,2 @@
 Platzhalter für PDF
+[Anforderungsspezifikation als PDF herunterladen](https://git.mi.hs-rm.de/2025swt/2025swt-korzhova-titova-phan/releases/download/anforderungsspezifikation/anforderungsspezifikation.pdf)
