@@ -1,0 +1,1 @@
+Projekt: Schöner Wohnen – Anforderungsspezifikation
