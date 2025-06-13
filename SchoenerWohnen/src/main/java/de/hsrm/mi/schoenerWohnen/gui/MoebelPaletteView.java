@@ -1,4 +1,5 @@
-public class MoebelPaletteView {
+package de.hsrm.mi.schoenerWohnen.gui;
 
+public class MoebelPaletteView {
     
 }
