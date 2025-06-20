@@ -1,10 +1,10 @@
-package de.hsrm.mi.swt;
+package de.hsrm.mi.schoenerWohnen;
 
-import de.hsrm.mi.swt.gui.AmpelFxApplication;
 import javafx.application.Application;
+import de.hsrm.mi.schoenerWohnen.gui.MainWindow;
 
-public class AmpelMain {
+public class SchoenerWohnenMain {
 	public static void main(String[] args) {
-		Application.launch(AmpelFxApplication.class);
+        Application.launch(MainWindow.class, args); 
 	}
 }

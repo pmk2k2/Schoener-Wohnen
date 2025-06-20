@@ -1,5 +1,5 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
-public class MoebelController {
+public class FurnitureObjectController {
  
 }
