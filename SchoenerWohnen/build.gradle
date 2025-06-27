@@ -17,7 +17,7 @@ java {
 
 application {
     // Paketpfad und Namen Ihrer "main"-Klasse, bitte ggf. anpassen
-    mainClass = "de.hsrm.mi.swt.AmpelMain"
+    mainClass = "de.hsrm.mi.schoenerWohnen.SchoenerWohnenMain"
 }
 
 // Verwendung des FX-Plugins: FX-Version und Module wuenschen

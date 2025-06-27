@@ -10,7 +10,11 @@ public class FurnitureObject extends PlanObject {
     }
 
     void rotate(float angle) {
-        super.rotation = angle;
+        super.rotation += angle;
+    }
+
+    public boolean isStackable() {
+        return stackable;
     }
 
 

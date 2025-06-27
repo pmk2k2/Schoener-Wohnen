@@ -17,8 +17,8 @@ public abstract class PlanObject implements Cloneable{
         this.laenge = laenge;
     }
 
-    void move(Coordinate neu) {
-        position = neu;
+    void move(float dx, float dy) {
+        position = new Coordinate(dx, dy);
     }
 
     protected PlanObject clone() {
