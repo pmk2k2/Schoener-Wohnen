@@ -1,20 +1,42 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
+import javafx.geometry.Side;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
 
 public class MenuOverlay extends Pane {
 
     public MenuOverlay( ) {
-        Button newButton = new Button ("New project");
-        Button openButton = new Button ("Open");
-        Button saveButton = new Button ("Save");
-        Button exportButton = new Button ("Export");
+
+        Button fileButton = new Button(" File ");
+
+
+        MenuItem newButton = new MenuItem ("New project");
+        MenuItem openButton = new MenuItem ("Open");
+        MenuItem saveButton = new MenuItem ("Save");
+        MenuItem exportButton = new MenuItem ("Export");
+
+
+        ContextMenu fileContextMenu = new ContextMenu(newButton, openButton, saveButton, exportButton);
+        fileButton.setOnAction(e -> {
+            fileContextMenu.show(fileButton, Side.BOTTOM, 0, 0);
+        });
+
         Button undoButton = new Button ("Undo");
         Button redoButton = new Button ("Redo");
-        VBox buttons = new VBox(newButton, openButton, saveButton, exportButton, undoButton, redoButton);
-        getChildren().addAll(buttons);
+
+        HBox buttons = new HBox(); 
+        buttons.getChildren().addAll(
+            fileButton,
+            undoButton,
+            redoButton
+        );
+
+        getChildren().add(buttons);
+
     }
 
 }

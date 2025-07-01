@@ -1,11 +1,80 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
+import javafx.geometry.Bounds;
+import javafx.geometry.Insets;
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Popup;
 
 public class FurnitureObjectPane extends Pane {
 
-    public FurnitureObjectPane( ) {
+    public FurnitureObjectPane() {
+        Button chairButton = new Button("⑁");
+        chairButton.setStyle("-fx-font-size: 24px;");
+        chairButton.setPrefSize(80, 80); 
+
+        Button couchButton = new Button("🛋");
+        couchButton.setStyle("-fx-font-size: 24px;");
+        couchButton.setPrefSize(80, 80); 
+
+        Button bedButton = new Button("🛏");
+        bedButton.setStyle("-fx-font-size: 24px;");
+        bedButton.setPrefSize(80, 80); 
+
+        VBox furnitureBox = new VBox(15, chairButton, couchButton, bedButton);
+        furnitureBox.setPadding(new Insets(20));
+        furnitureBox.setStyle("-fx-background-color: #eee;");
+        furnitureBox.setPrefWidth(200);
+        furnitureBox.setAlignment(javafx.geometry.Pos.CENTER);
+
+        getChildren().add(furnitureBox);
+
+        Popup chairPopup = createImagePopup("/img/FurnitureObjektsPane/Stuhl/Stuhl", 4);
+        Popup sofaPopup = createImagePopup("/img/FurnitureObjektsPane/Sofa_Sessel/Sofa", 5);
+        Popup bedPopup = createImagePopup("/img/FurnitureObjektsPane/Bett/Bett", 6);
+
+        chairButton.setOnAction(e -> togglePopup(chairPopup, chairButton, -100));
+        couchButton.setOnAction(e -> togglePopup(sofaPopup, couchButton, -100));
+        bedButton.setOnAction(e -> togglePopup(bedPopup, bedButton, -100));
+    }
+
+    private Popup createImagePopup(String basePath, int count) {
+        Popup popup = new Popup();
+        VBox box = new VBox(5);
+        box.setStyle("-fx-background-color: white; -fx-padding: 10; -fx-border-color: black;");
+
+        for (int i = 1; i <= count; i++) {
+            String path = basePath + i + ".png";
+            Image image = new Image(getClass().getResourceAsStream(path));
+            ImageView imageView = new ImageView(image);
+            imageView.setFitWidth(80);
+            imageView.setFitHeight(80);
+
+            Button btn = new Button();
+            btn.setGraphic(imageView);
+            btn.setStyle("-fx-background-color: transparent; -fx-padding: 5;");
+
+            btn.setOnAction(e -> {
+                System.out.println("Gewaehlt: " + path);
+                popup.hide();
+            });
+
+            box.getChildren().add(btn);
+        }
+
+        popup.getContent().add(box);
+        return popup;
+    }
+
+    private void togglePopup(Popup popup, Button button, double xOffset) {
+        if (!popup.isShowing()) {
+            Bounds bounds = button.localToScreen(button.getBoundsInLocal());
+            popup.show(button, bounds.getMinX() + xOffset, bounds.getMinY());
+        } else {
+            popup.hide();
+        }
     }
 }
