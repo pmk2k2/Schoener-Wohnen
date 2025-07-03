@@ -1,25 +1,26 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 public class MenuController {
 
-    private final ProjectService projectService;
     private final Stage ownerStage;
+    private MainController mainController;
 
-    public MenuController(ProjectService service, Stage ownerStage) {
-        this.projectService = service;
+    public MenuController(Stage ownerStage, MainController mainController) {
         this.ownerStage = ownerStage;
+        this.mainController = mainController;
     }
 
     public void onNewProject() {
-        projectService.createNewProject("Neues Projekt");
+        mainController.getProjectService().createNewProject(null);
+        System.out.println("new project");
     }
 
     public void onSave() {
-        projectService.save();
+        mainController.getProjectService().save();
+        System.out.println("save");
     }
 
     public void onOpen() {
@@ -27,15 +28,15 @@ public class MenuController {
         chooser.setTitle("Projekt öffnen");
         var file = chooser.showOpenDialog(ownerStage);
         if (file != null) {
-            projectService.load(file.getAbsolutePath());
+            mainController.getProjectService().load(file.getAbsolutePath());
         }
     }
 
     public void onUndo() {
-        projectService.getCommandManager().undo();
+        mainController.undo();
     }
 
     public void onRedo() {
-        projectService.getCommandManager().redo();
+        mainController.redo();
     }
 }

@@ -23,10 +23,6 @@ public class MainController {
         return commandManager;
     }
 
-    public Project getAktuellesProjekt() {
-        return projectService.getCurrentProject();
-    }
-
     public void execute(Command command) {
         commandManager.executeCommand(command);
     }

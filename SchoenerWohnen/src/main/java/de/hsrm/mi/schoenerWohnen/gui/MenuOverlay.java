@@ -9,13 +9,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 
 public class MenuOverlay extends Pane {
-    private MenuController controller;
+    private final MenuController controller;
 
     public MenuOverlay(MenuController controller) {
         this.controller = controller;
-    }
-
-    public MenuOverlay() {
 
         Button fileButton = new Button(" File ");
 

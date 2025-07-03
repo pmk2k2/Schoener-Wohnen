@@ -1,5 +1,7 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
+import de.hsrm.mi.schoenerWohnen.controller.MainController;
+import de.hsrm.mi.schoenerWohnen.controller.MenuController;
 import de.hsrm.mi.schoenerWohnen.controller.ToolBarController;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane.ToolType;
 import javafx.application.Application;
@@ -8,7 +10,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class MainWindow extends Application{
+public class MainWindow extends Application {
 
     private MenuOverlay menuOverlay;
     private ToolBarPane toolBarPane;
@@ -16,22 +18,22 @@ public class MainWindow extends Application{
     private CanvasPane canvasPane;
     BorderPane root;
     private boolean furniturePaneVisible = false;
-
-
+    private MainController mainController;
 
     @Override
     public void start(Stage primaryStage) {
+        mainController = new MainController();
+        MenuController menuController = new MenuController(primaryStage, mainController);
         canvasPane = new CanvasPane();
         toolBarPane = new ToolBarPane();
         furnitureObjectPane = new FurnitureObjectPane();
-        menuOverlay = new MenuOverlay();
+        menuOverlay = new MenuOverlay(menuController);
 
         // Controller verbindet Toolbar-Logik
         ToolBarController controller = new ToolBarController(
-            toolBarPane,
-            canvasPane,
-            this::toggleFurniturePane
-        );
+                toolBarPane,
+                canvasPane,
+                this::toggleFurniturePane);
 
         root = new BorderPane();
         VBox topArea = new VBox(menuOverlay);
