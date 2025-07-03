@@ -45,8 +45,11 @@ public class ProjectService {
 
     public void save() {
         if (currentProject != null) {
-            repo.save(currentProject);
-        }
+            Path path = Path.of("saves", currentProject.getName() + ".json");
+            repo.save(currentProject, path);
+            System.out.println("save");
+        } else
+            System.out.println("current project =0");
     }
 
     public void load(String pathString) {

@@ -6,7 +6,7 @@ import java.util.Optional;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 
 public interface ProjectRepository {
-    void save(Project project);
+    void save(Project project, Path path);
 
     Optional<Project> load(Path path);
 }

@@ -14,13 +14,12 @@ public class MenuController {
     }
 
     public void onNewProject() {
-        mainController.getProjectService().createNewProject(null);
+        mainController.getProjectService().createNewProject("new project");
         System.out.println("new project");
     }
 
     public void onSave() {
         mainController.getProjectService().save();
-        System.out.println("save");
     }
 
     public void onOpen() {
