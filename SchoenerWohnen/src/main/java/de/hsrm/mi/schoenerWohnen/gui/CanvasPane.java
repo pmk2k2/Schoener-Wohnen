@@ -1,7 +1,7 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
 import java.util.Optional;
-
+import javafx.scene.Node;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
@@ -12,22 +12,34 @@ public class CanvasPane extends Pane {
 
     public enum ToolType {
         NONE,
+        HAND,
+        DELETE,
         WALL,
         ROOM,
-        FLOOR
+        FLOOR,
     }
 
     private ToolType currentTool = ToolType.NONE;
+    private Node selectedNode = null; // for select object
+    private double dragStartX, dragStartY; // to know start-position of object for drag-drop tool "HAND"
 
     public CanvasPane() {
         setStyle("-fx-background-color: #f0f0f0;");
         setPrefSize(800, 800);
 
-        setOnMouseClicked(e -> handleMouseClick(e.getX(), e.getY()));
+        setOnMouseClicked(e -> {
+            if (e.getTarget() == this) {
+                handleMouseClick(e.getX(), e.getY());
+            }
+        });
     }
 
     public void setCurrentTool(ToolType tool) {
         this.currentTool = tool;
+    }
+
+    public Node getSelectedNode() {
+        return selectedNode;
     }
 
     private void handleMouseClick(double x, double y) {
@@ -43,6 +55,7 @@ public class CanvasPane extends Pane {
         Line wall = new Line(x, y, x + 100, y);
         wall.setStroke(Color.BLACK);
         wall.setStrokeWidth(4);
+        makeSelectable(wall);
         getChildren().add(wall);
     }
 
@@ -51,6 +64,7 @@ public class CanvasPane extends Pane {
         room.setFill(Color.LIGHTBLUE);
         room.setStroke(Color.DARKBLUE);
         room.setStrokeWidth(2);
+        makeSelectable(room);
         getChildren().add(room);
     }
 
@@ -69,10 +83,39 @@ public class CanvasPane extends Pane {
                 floor.setFill(Color.LIGHTGRAY);
                 floor.setStroke(Color.DARKGRAY);
                 floor.setStrokeWidth(1.5);
+                makeSelectable(floor);
                 getChildren().add(floor);
             } catch (Exception ex) {
                 System.out.println("Ungültiges Format: " + input);
             }
         });
+    }
+
+    private void makeSelectable(Node node) {
+        node.setOnMouseClicked(e -> {
+            e.consume();
+            System.out.println("Objekt ausgewählt: " + node);
+
+            if (currentTool == ToolType.DELETE) {
+                getChildren().remove(node);
+                System.out.println("Objekt gelöscht: " + node);
+            } else {
+                selectedNode = node;
+            }
+        });
+    }
+
+    private void unselectCurrent() {
+        if (selectedNode != null) {
+            selectedNode.setEffect(null);
+            selectedNode = null;
+        }
+    }
+
+    public void deleteSelected() {
+        if (selectedNode != null) {
+            getChildren().remove(selectedNode);
+            selectedNode = null;
+        }
     }
 }
