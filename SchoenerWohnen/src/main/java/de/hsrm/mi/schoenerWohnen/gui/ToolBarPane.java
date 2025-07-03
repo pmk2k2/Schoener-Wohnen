@@ -12,6 +12,7 @@ public class ToolBarPane extends Pane {
 
     public final Button selectButton = new Button();
     public final Button handButton = new Button();
+    public final Button deleteButton = new Button("🗑️");
     public final Button grundrissDropButton = new Button(" ▦ >");
     public final Button wallDropdownButton = new Button("📏 >");
     public final Button furnitureButton = new Button("🛋");
@@ -30,15 +31,20 @@ public class ToolBarPane extends Pane {
     public ToolBarPane() {
         Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/select.png"));
         ImageView iconZeigerView = new ImageView(iconZeiger);
-        iconZeigerView.setFitWidth(24); iconZeigerView.setFitHeight(24);
+        iconZeigerView.setFitWidth(24);
+        iconZeigerView.setFitHeight(24);
         selectButton.setGraphic(iconZeigerView);
         selectButton.setPrefSize(80, 60);
 
         Image iconDrag = new Image(getClass().getResourceAsStream("/img/icons/drag.png"));
         ImageView iconDragView = new ImageView(iconDrag);
-        iconDragView.setFitWidth(24); iconDragView.setFitHeight(24);
+        iconDragView.setFitWidth(24);
+        iconDragView.setFitHeight(24);
         handButton.setGraphic(iconDragView);
         handButton.setPrefSize(80, 60);
+
+        deleteButton.setPrefSize(80, 60);
+        deleteButton.setStyle("-fx-font-size: 24px;");
 
         grundrissDropButton.setPrefSize(80, 60);
         grundrissDropButton.setStyle("-fx-font-size: 20px;");
@@ -49,7 +55,8 @@ public class ToolBarPane extends Pane {
         furnitureButton.setPrefSize(80, 60);
         furnitureButton.setStyle("-fx-font-size: 24px;");
 
-        VBox buttons = new VBox(selectButton, handButton, grundrissDropButton, wallDropdownButton, furnitureButton);
+        VBox buttons = new VBox(selectButton, handButton, deleteButton, grundrissDropButton, wallDropdownButton,
+                furnitureButton);
         getChildren().add(buttons);
     }
 }

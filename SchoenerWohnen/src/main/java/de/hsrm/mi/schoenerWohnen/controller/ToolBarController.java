@@ -20,6 +20,24 @@ public class ToolBarController {
     }
 
     private void initListeners() {
+        // select tool
+        view.selectButton.setOnAction(e -> {
+            canvasPane.setCurrentTool(ToolType.NONE);
+        });
+
+        // hand tool
+        view.handButton.setOnAction(e -> {
+            canvasPane.setCurrentTool(ToolType.NONE);
+        });
+        // delete
+        view.deleteButton.setOnAction(e -> {
+            if (canvasPane.getSelectedNode() != null) {
+                canvasPane.deleteSelected();
+            } else {
+                canvasPane.setCurrentTool(ToolType.DELETE);
+            }
+        });
+
         // Dropdown-Menü öffnen
         view.grundrissDropButton.setOnAction(e -> {
             view.grundrissMenu.show(view.grundrissDropButton, Side.BOTTOM, 0, 0);
