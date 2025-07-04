@@ -1,8 +1,16 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Path;
+import javafx.embed.swing.SwingFXUtils;
 
+import javax.imageio.ImageIO;
+
+import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
+import javafx.scene.Node;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.image.WritableImage;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -29,8 +37,6 @@ public class MenuController {
 
             mainController.getProjectService().createNewProject(filename);
             mainController.getProjectService().getCurrentProject().setFilePath(path);
-
-            mainController.getProjectService().save();
 
             System.out.println("Neues Projekt erstellt: " + filename + " unter " + path.toAbsolutePath());
         } else {
@@ -81,4 +87,27 @@ public class MenuController {
     public void onRedo() {
         mainController.redo();
     }
+
+    public void onExport(CanvasPane canvas) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export als PNG");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PNG Bild", "*.png"));
+        fileChooser.setInitialFileName("export.png");
+
+        File file = fileChooser.showSaveDialog(ownerStage);
+        if (file != null) {
+            exportAsPng(canvas, file);
+        }
+    }
+
+    public void exportAsPng(Node node, File outputFile) {
+        WritableImage image = node.snapshot(new SnapshotParameters(), null);
+        try {
+            ImageIO.write(SwingFXUtils.fromFXImage(image, null), "png", outputFile);
+            System.out.println("Export erfolgreich: " + outputFile.getAbsolutePath());
+        } catch (IOException e) {
+            System.err.println("Fehler beim Export: " + e.getMessage());
+        }
+    }
+
 }

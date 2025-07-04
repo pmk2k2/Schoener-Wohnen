@@ -38,6 +38,7 @@ testing {
 // Zusaetzlich benuetigte Abhaengigkeiten
 dependencies {
     implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.openjfx:javafx-swing:21'
 }
 
 // Abhaengigkeiten herunterladen von...

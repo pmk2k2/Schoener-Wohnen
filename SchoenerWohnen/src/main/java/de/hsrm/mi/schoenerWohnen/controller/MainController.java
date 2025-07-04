@@ -1,8 +1,6 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.CommandManager;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
 
@@ -25,6 +23,10 @@ public class MainController {
 
     public void redo() {
         getProjectService().getCommandManager().redo();
+    }
+
+    public void execute(Command command) {
+        getProjectService().execute(command);
     }
 
     public void setCanvasPane(CanvasPane canvas) {

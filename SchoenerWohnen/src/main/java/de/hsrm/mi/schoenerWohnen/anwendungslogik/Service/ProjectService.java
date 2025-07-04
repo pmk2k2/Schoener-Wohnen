@@ -73,6 +73,14 @@ public class ProjectService {
         result.ifPresent(p -> this.currentProject = p);
     }
 
+    public void execute(Command command) {
+        if (cmdMgr != null) {
+            cmdMgr.execute(command);
+        } else {
+            System.err.println("CommandManager=null");
+        }
+    }
+
     // export
     // validate
     // execute

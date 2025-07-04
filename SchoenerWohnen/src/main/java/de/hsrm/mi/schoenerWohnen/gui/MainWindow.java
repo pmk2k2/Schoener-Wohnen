@@ -28,6 +28,7 @@ public class MainWindow extends Application {
         toolBarPane = new ToolBarPane();
         furnitureObjectPane = new FurnitureObjectPane();
         menuOverlay = new MenuOverlay(menuController);
+        menuOverlay.setCanvasPane(canvasPane);
 
         // Controller verbindet Toolbar-Logik
         ToolBarController controller = new ToolBarController(
