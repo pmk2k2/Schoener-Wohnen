@@ -1,6 +1,8 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
 import java.util.Optional;
+
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import javafx.scene.Node;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.Pane;
@@ -9,6 +11,7 @@ import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 
 public class CanvasPane extends Pane {
+    private Project project;
 
     public enum ToolType {
         NONE,
@@ -117,5 +120,9 @@ public class CanvasPane extends Pane {
             getChildren().remove(selectedNode);
             selectedNode = null;
         }
+    }
+
+    public void setProject(Project project) {
+        this.project = project;
     }
 }

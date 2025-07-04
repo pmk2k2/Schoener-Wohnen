@@ -21,7 +21,7 @@ public class MenuOverlay extends Pane {
         MenuItem saveButton = new MenuItem("Save");
         MenuItem exportButton = new MenuItem("Export");
 
-        newButton.setOnAction(e -> controller.onNewProject());
+        newButton.setOnAction(e -> controller.newProject());
         openButton.setOnAction(e -> controller.onOpen());
         saveButton.setOnAction(e -> controller.onSave());
         // export

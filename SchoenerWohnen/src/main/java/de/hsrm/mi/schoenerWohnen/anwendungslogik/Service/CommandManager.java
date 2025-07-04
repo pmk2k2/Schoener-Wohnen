@@ -1,13 +1,14 @@
 package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class CommandManager {
 
-    private final Stack<Command> undoStack = new Stack<>();
-    private final Stack<Command> redoStack = new Stack<>();
+    private final Deque<Command> undoStack = new ArrayDeque<>();
+    private final Deque<Command> redoStack = new ArrayDeque<>();
 
-    public void executeCommand(Command command) {
+    public void execute(Command command) {
         command.execute();
         undoStack.push(command);
         redoStack.clear();
@@ -18,6 +19,9 @@ public class CommandManager {
             Command command = undoStack.pop();
             command.undo();
             redoStack.push(command);
+            System.out.println("undo");
+        } else {
+            System.out.println("undoStack is empty");
         }
     }
 
@@ -26,6 +30,9 @@ public class CommandManager {
             Command command = redoStack.pop();
             command.redo();
             undoStack.push(command);
+            System.out.println("redo");
+        } else {
+            System.out.println("redoStack is empty");
         }
     }
 

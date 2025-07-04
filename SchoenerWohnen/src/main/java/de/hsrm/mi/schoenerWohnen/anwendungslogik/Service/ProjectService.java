@@ -18,6 +18,7 @@ public class ProjectService {
     public ProjectService() {
         this.repo = new FileProjectRepository();
         this.ruleEngine = new RuleEngine();
+        this.cmdMgr = new CommandManager();
     }
 
     public void setCommandManager(CommandManager manager) {
@@ -25,14 +26,12 @@ public class ProjectService {
     }
 
     public CommandManager getCommandManager() {
-        return this.cmdMgr;
+        return cmdMgr;
     }
 
     public void createNewProject(String name) {
         this.currentProject = new Project(name);
-        if (cmdMgr != null) {
-            cmdMgr.clearAll();
-        }
+        this.cmdMgr = new CommandManager();
     }
 
     public Project getCurrentProject() {
@@ -45,11 +44,28 @@ public class ProjectService {
 
     public void save() {
         if (currentProject != null) {
-            Path path = Path.of("saves", currentProject.getName() + ".json");
+            Path path = currentProject.getFilePath();
+
+            if (path == null) {
+                path = Path.of("saves", currentProject.getName() + ".json");
+                currentProject.setFilePath(path);
+            }
+
             repo.save(currentProject, path);
-            System.out.println("save");
-        } else
-            System.out.println("current project =0");
+            System.out.println("Projekt gespeichert: " + path.toAbsolutePath());
+        } else {
+            System.out.println("currentProject=0");
+        }
+    }
+
+    public void saveToPath(Path path) {
+        if (currentProject != null) {
+            currentProject.setFilePath(path);
+            repo.save(currentProject, path);
+            System.out.println("Projekt gespeichert unter: " + path.toAbsolutePath());
+        } else {
+            System.out.println("currentProject=0");
+        }
     }
 
     public void load(String pathString) {
@@ -57,7 +73,6 @@ public class ProjectService {
         result.ifPresent(p -> this.currentProject = p);
     }
 
-    // save
     // export
     // validate
     // execute

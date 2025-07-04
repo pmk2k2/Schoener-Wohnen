@@ -10,7 +10,7 @@ public class Project {
     private long id;
     private String name;
     private final List<Floor> floors;
-    Path filePath;
+    private transient Path filePath;
 
     public Project(String name) {
         this.id = System.currentTimeMillis();

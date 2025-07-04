@@ -1,5 +1,8 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
+import java.io.File;
+import java.nio.file.Path;
+
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -13,13 +16,53 @@ public class MenuController {
         this.mainController = mainController;
     }
 
-    public void onNewProject() {
-        mainController.getProjectService().createNewProject("new project");
-        System.out.println("new project");
+    public void newProject() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Neues Projekt speichern unter...");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON-Dateien", "*.json"));
+        fileChooser.setInitialFileName("neues_projekt.json");
+
+        File selectedFile = fileChooser.showSaveDialog(ownerStage);
+        if (selectedFile != null) {
+            String filename = selectedFile.getName().replace(".json", "");
+            Path path = selectedFile.toPath();
+
+            mainController.getProjectService().createNewProject(filename);
+            mainController.getProjectService().getCurrentProject().setFilePath(path);
+
+            mainController.getProjectService().save();
+
+            System.out.println("Neues Projekt erstellt: " + filename + " unter " + path.toAbsolutePath());
+        } else {
+            System.out.println("Projekt-Erstellung abgebrochen.");
+        }
     }
 
     public void onSave() {
-        mainController.getProjectService().save();
+        var service = mainController.getProjectService();
+
+        if (service.getCurrentProject() != null) {
+            service.save();
+            return;
+        }
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Projekt speichern");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON-Dateien", "*.json"));
+        fileChooser.setInitialFileName("neues_projekt.json");
+
+        File file = fileChooser.showSaveDialog(ownerStage);
+        if (file != null) {
+            Path path = file.toPath();
+            String projectName = file.getName().replace(".json", "");
+
+            service.createNewProject(projectName);
+            service.getCurrentProject().setFilePath(path);
+
+            service.saveToPath(path);
+        } else {
+            System.out.println("Speichern abgebrochen.");
+        }
     }
 
     public void onOpen() {
