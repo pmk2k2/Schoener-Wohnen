@@ -4,8 +4,8 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 public class FurnitureObject extends PlanObject {
     private boolean stackable;
 
-    public FurnitureObject(String name, float breite, float laenge, boolean stackable) {
-        super(name, breite, laenge);
+    public FurnitureObject(String name, int breite, int laenge, boolean stackable, Coordinate position) {
+        super(name, breite, laenge, position);
         this.stackable = stackable;
     }
 

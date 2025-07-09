@@ -10,12 +10,29 @@ public class Project {
     private long id;
     private String name;
     private final List<Floor> floors;
-    Path filePath;
+    private final List<Room> rooms;
+    private final List<Wall> walls;
+
+    private Path filePath;
 
     public Project(String name) {
         this.id = System.currentTimeMillis();
         this.name = name;
         this.floors = new ArrayList<>();
+        this.rooms = new ArrayList<>();
+        this.walls = new ArrayList<>();
+    }
+
+    public List<Wall> getWalls() {
+        return walls;
+    }
+
+    public void addWall(Wall wall) {
+        walls.add(wall);
+    }
+
+    public void removeWall(Wall wall) {
+        walls.remove(wall);
     }
 
     public void addFloor(Floor floor) {
@@ -30,15 +47,40 @@ public class Project {
         return floors;
     }
 
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+
+   public void addRoom(Room room) {
+        rooms.add(room);               // einfach übernehmen
+        walls.addAll(room.getWalls()); // ihre Wände werden _eigenständig_
+    }
+
+
+    public void removeRoom(Room room) {
+        rooms.remove(room);
+
+        for (Wall wall : room.getWalls()) {
+            if (!isWallUsedByOtherRooms(wall)) {
+                walls.remove(wall);
+            }
+        }
+    }
+
+
+    private boolean isWallUsedByOtherRooms(Wall wall) {
+        for (Room r : rooms) {
+            if (r.getWalls().contains(wall)) return true;
+        }
+        return false;
+    }
+
     public List<RuleViolation> validate() {
         return new ArrayList<>();
     }
 
-    double calculateArea() {
-        return 0;
-    }
-
-    public Long getId() {
+    public long getId() {
         return id;
     }
 
@@ -58,4 +100,7 @@ public class Project {
         this.name = name;
     }
 
+    public double calculateArea() {
+        return 0; 
+    }
 }

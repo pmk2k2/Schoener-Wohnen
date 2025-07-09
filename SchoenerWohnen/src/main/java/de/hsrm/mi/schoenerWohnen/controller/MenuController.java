@@ -4,9 +4,8 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 public class MenuController {
-
     private final Stage ownerStage;
-    private MainController mainController;
+    private final MainController mainController;
 
     public MenuController(Stage ownerStage, MainController mainController) {
         this.ownerStage = ownerStage;
@@ -14,12 +13,11 @@ public class MenuController {
     }
 
     public void onNewProject() {
-        mainController.getProjectService().createNewProject("new project");
-        System.out.println("new project");
+        mainController.createNewProject("New Project");
     }
 
     public void onSave() {
-        mainController.getProjectService().save();
+        mainController.saveProject();
     }
 
     public void onOpen() {
@@ -27,15 +25,15 @@ public class MenuController {
         chooser.setTitle("Projekt öffnen");
         var file = chooser.showOpenDialog(ownerStage);
         if (file != null) {
-            mainController.getProjectService().load(file.getAbsolutePath());
+            mainController.loadProject(file.getAbsolutePath());
         }
     }
 
     public void onUndo() {
-        mainController.undo();
+        //mainController.undo();
     }
 
     public void onRedo() {
-        mainController.redo();
+        //mainController.redo();
     }
 }

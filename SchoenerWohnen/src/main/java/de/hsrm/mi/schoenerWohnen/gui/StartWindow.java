@@ -1,0 +1,67 @@
+package de.hsrm.mi.schoenerWohnen.gui;
+
+import java.io.File;
+
+import de.hsrm.mi.schoenerWohnen.controller.MainController;
+import javafx.application.Application;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+public class StartWindow extends Application {
+
+    private final MainController mainController = new MainController();
+
+    @Override
+    public void start(Stage primaryStage) {
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.CENTER);
+
+        Button btnNewProject = new Button("Neues Projekt");
+        Button btnOpen = new Button("Open");
+
+        btnNewProject.setOnAction(e -> {
+            mainController.createNewProject("New Project");
+
+            MainWindow mw = new MainWindow(mainController);  // Übergabe!
+            try {
+                mw.start(new Stage());
+                primaryStage.close();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        });
+
+        btnOpen.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Projekt öffnen");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Projektdateien", "*.json"));
+            File file = chooser.showOpenDialog(primaryStage);
+            if (file != null) {
+                mainController.loadProject(file.getAbsolutePath());
+
+                MainWindow mw = new MainWindow(mainController);
+                try {
+                    mw.start(new Stage());
+                    primaryStage.close();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
+        });
+
+        root.getChildren().addAll(btnNewProject, btnOpen);
+
+        Scene scene = new Scene(root, 400, 200);
+        primaryStage.setScene(scene);
+        primaryStage.setTitle("Projekt Start");
+        primaryStage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}

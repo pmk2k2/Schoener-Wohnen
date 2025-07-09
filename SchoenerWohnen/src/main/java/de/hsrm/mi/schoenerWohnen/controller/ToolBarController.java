@@ -1,74 +1,65 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
-import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
-import de.hsrm.mi.schoenerWohnen.gui.CanvasPane.ToolType;
+import java.util.function.Consumer;
+
+import de.hsrm.mi.schoenerWohnen.controller.CanvasController.ToolType;
 import de.hsrm.mi.schoenerWohnen.gui.ToolBarPane;
 import javafx.geometry.Side;
 
 public class ToolBarController {
 
     private final ToolBarPane view;
-    private final CanvasPane canvasPane;
     private final Runnable toggleFurniturePane;
+    private final Consumer<ToolType> currentToolSetter;
+    private final Runnable onDeleteSelected;
 
-    public ToolBarController(ToolBarPane view, CanvasPane canvasPane, Runnable toggleFurniturePane) {
+    public ToolBarController(
+            ToolBarPane view,
+            Consumer<ToolType> currentToolSetter,
+            Runnable onDeleteSelected,
+            Runnable toggleFurniturePane
+    ) {
         this.view = view;
-        this.canvasPane = canvasPane;
+        this.currentToolSetter = currentToolSetter;
+        this.onDeleteSelected = onDeleteSelected;
         this.toggleFurniturePane = toggleFurniturePane;
 
         initListeners();
     }
 
     private void initListeners() {
-        // select tool
-        view.selectButton.setOnAction(e -> {
-            canvasPane.setCurrentTool(ToolType.NONE);
-        });
+        view.selectButton.setOnAction(e -> currentToolSetter.accept(ToolType.SELECT));
+        view.handButton.setOnAction(e -> currentToolSetter.accept(ToolType.HAND));
 
-        // hand tool
-        view.handButton.setOnAction(e -> {
-            canvasPane.setCurrentTool(ToolType.NONE);
-        });
-        // delete
-        view.deleteButton.setOnAction(e -> {
-            if (canvasPane.getSelectedNode() != null) {
-                canvasPane.deleteSelected();
-            } else {
-                canvasPane.setCurrentTool(ToolType.DELETE);
-            }
-        });
+        view.deleteButton.setOnAction(e ->
+            currentToolSetter.accept(ToolType.DELETE)
+        );
 
-        // Dropdown-Menü öffnen
-        view.grundrissDropButton.setOnAction(e -> {
-            view.grundrissMenu.show(view.grundrissDropButton, Side.BOTTOM, 0, 0);
-        });
+        view.grundrissDropButton.setOnAction(e ->
+                view.grundrissMenu.show(view.grundrissDropButton, Side.BOTTOM, 0, 0));
 
-        view.wallDropdownButton.setOnAction(e -> {
-            view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0);
-        });
+        view.wallDropdownButton.setOnAction(e ->
+                view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0));
 
-        // Grundriss-Werkzeuge
         view.wallButton.setOnAction(e -> {
             view.grundrissDropButton.setText("┃ >");
-            canvasPane.setCurrentTool(ToolType.WALL);
+            currentToolSetter.accept(ToolType.WALL);
         });
 
         view.raumButton.setOnAction(e -> {
             view.grundrissDropButton.setText("▭ >");
-            canvasPane.setCurrentTool(ToolType.ROOM);
+            currentToolSetter.accept(ToolType.ROOM);
         });
 
         view.etageButton.setOnAction(e -> {
             view.grundrissDropButton.setText("⌂ >");
-            canvasPane.setCurrentTool(ToolType.FLOOR);
+            currentToolSetter.accept(ToolType.FLOOR);
         });
 
-        // Wandobjekte-Icons als Textupdate
         view.doorButton.setOnAction(e -> view.wallDropdownButton.setText("🚪 >"));
         view.windowButton.setOnAction(e -> view.wallDropdownButton.setText("⊞ >"));
         view.socketButton.setOnAction(e -> view.wallDropdownButton.setText("🔌 >"));
 
-        // Möbel-Button
         view.furnitureButton.setOnAction(e -> toggleFurniturePane.run());
     }
 }

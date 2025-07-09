@@ -1,38 +1,71 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.CommandManager;
+import java.util.List;
+
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 
 public class MainController {
 
     private final ProjectService projectService;
-    private final CommandManager commandManager;
 
     public MainController() {
         this.projectService = new ProjectService();
-        this.commandManager = new CommandManager();
     }
 
-    public ProjectService getProjectService() {
-        return projectService;
+
+    public void createNewProject(String name) {
+        projectService.createNewProject(name);
     }
 
-    public CommandManager getCommandManager() {
-        return commandManager;
+    public void saveProject() {
+        projectService.save();
     }
 
-    public void execute(Command command) {
-        commandManager.executeCommand(command);
+    public void loadProject(String path) {
+        projectService.load(path);
     }
+
+
+    public List<RuleViolation> validateRoom(Room room) {
+        return projectService.validateNewRoom(room);
+    }
+
+    public void commitRoom(Room room) {
+        projectService.commitRoom(room);
+    }
+
+    public List<RuleViolation> removeRoom(Room room) {
+        return projectService.removeRoom(room);
+    }
+
+    public void roomMoved(Room room)   { projectService.roomMoved(room); }
+
+    public void roomResized(Room room) { projectService.roomResized(room); }
+
+
+    public List<RuleViolation> validateWall(Wall wall) {
+        return projectService.validateNewWall(wall);
+    }
+
+
+    public void commitWall(Wall wall) {
+        projectService.commitWall(wall);
+    }
+
+
+    public List<RuleViolation> removeWall(Wall wall) {
+        return projectService.removeWall(wall);
+    }
+
 
     public void undo() {
-        commandManager.undo();
+        projectService.undo();
     }
 
     public void redo() {
-        commandManager.redo();
+        projectService.redo();
     }
-
 }

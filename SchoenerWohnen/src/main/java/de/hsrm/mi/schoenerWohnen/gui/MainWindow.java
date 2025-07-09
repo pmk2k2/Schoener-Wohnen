@@ -1,9 +1,9 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
+import de.hsrm.mi.schoenerWohnen.controller.CanvasController;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import de.hsrm.mi.schoenerWohnen.controller.MenuController;
 import de.hsrm.mi.schoenerWohnen.controller.ToolBarController;
-import de.hsrm.mi.schoenerWohnen.gui.CanvasPane.ToolType;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
@@ -18,7 +18,13 @@ public class MainWindow extends Application {
     private CanvasPane canvasPane;
     BorderPane root;
     private boolean furniturePaneVisible = false;
-    private MainController mainController;
+    private CanvasController canvasController;
+    MainController mainController;
+
+
+    public MainWindow(MainController mainController) {
+       this.mainController = mainController;
+    }
 
     @Override
     public void start(Stage primaryStage) {
@@ -29,11 +35,16 @@ public class MainWindow extends Application {
         furnitureObjectPane = new FurnitureObjectPane();
         menuOverlay = new MenuOverlay(menuController);
 
-        // Controller verbindet Toolbar-Logik
-        ToolBarController controller = new ToolBarController(
-                toolBarPane,
-                canvasPane,
-                this::toggleFurniturePane);
+        // CanvasController verwaltet alle Tool-Funktionen
+        canvasController = new CanvasController(canvasPane, mainController);
+
+        ToolBarController toolBarController = new ToolBarController(
+            toolBarPane,
+            canvasController::setTool,
+            null, 
+           this::toggleFurniturePane
+        );
+
 
         root = new BorderPane();
         VBox topArea = new VBox(menuOverlay);
