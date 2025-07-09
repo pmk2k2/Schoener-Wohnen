@@ -29,7 +29,6 @@ public class ToolBarController {
 
     private void initListeners() {
         view.selectButton.setOnAction(e -> currentToolSetter.accept(ToolType.SELECT));
-        view.handButton.setOnAction(e -> currentToolSetter.accept(ToolType.HAND));
 
         view.deleteButton.setOnAction(e ->
             currentToolSetter.accept(ToolType.DELETE)

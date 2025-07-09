@@ -20,113 +20,86 @@ import javafx.scene.shape.Rectangle;
 
 public class CanvasController {
 
-    /* ------------------------------------------------------------
-       Werkzeug-Typen
-       ------------------------------------------------------------ */
-    public enum ToolType { NONE, SELECT, HAND, DELETE, WALL, ROOM, FLOOR }
+    public enum ToolType { NONE, SELECT, DELETE, WALL, ROOM, FLOOR }
 
-    /* ------------------------------------------------------------
-       Felder
-       ------------------------------------------------------------ */
     private final CanvasPane canvas;
     private final MainController mainController;
     private ToolType currentTool = ToolType.NONE;
-    private Node selectedNode;          // aktuell selektiertes UI-Element
+    private Node selectedNode;
 
-    private double dragStartX, dragStartY; // für HAND-Tool-Drag
-
-    /* ------------------------------------------------------------
-       Konstruktor – richtet globale Listener auf dem Canvas ein
-       ------------------------------------------------------------ */
-     public CanvasController(CanvasPane canvas, MainController mainController) {
+    public CanvasController(CanvasPane canvas, MainController mainController) {
         this.canvas = canvas;
         this.mainController = mainController;
 
-        /* 1)   Globale Deselektion: Klick außerhalb eines RoomNode ➞ Auswahl weg */
         canvas.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
-            if (!isInsideRoomNode((Node) e.getTarget())) {
+            if (!isInsideRoomNode((Node)e.getTarget())) {
                 clearSelection();
             }
         });
-
-        /* 2)   Einheitliches Klick‑Handling */
         canvas.addEventFilter(MouseEvent.MOUSE_CLICKED, this::onCanvasMouseClicked);
-
-
     }
 
-    /* ------------------------------------------------------------
-       Öffentliche API
-       ------------------------------------------------------------ */
     public void setTool(ToolType tool) {
         if (tool != ToolType.SELECT) clearSelection();
         this.currentTool = tool;
-        canvas.setCursor(tool == ToolType.HAND ? Cursor.MOVE : Cursor.DEFAULT);
+        // immer normaler Cursor, kein MOVE mehr
+        canvas.setCursor(Cursor.DEFAULT);
     }
 
-
-    private Room getRoomForNode(Node n) {
-        while (n != null && n != canvas && !(n instanceof RoomNode)) {
-            n = n.getParent();
-        }
-        if (n instanceof RoomNode) {
-            Object m = canvas.getModelMap().get(n);
-            return (m instanceof Room r) ? r : null;
-        }
-        return null;
-    }
-
-
-    /* ------------------------------------------------------------
-       Haupt-Klickroutine
-       ------------------------------------------------------------ */
     private void onCanvasMouseClicked(MouseEvent e) {
-        Node tgt = (Node) e.getTarget();
+        Node tgt = (Node)e.getTarget();
         double x = e.getX(), y = e.getY();
 
         if (tgt == canvas) {
-            handleBackgroundClick(x, y);
+            switch(currentTool) {
+                case SELECT  -> clearSelection();
+                case WALL    -> addWall(x, y);
+                case ROOM    -> addRoom((int)x, (int)y);
+                case FLOOR   -> addFloor(x, y);
+                default      -> {}
+            }
         } else {
             handleNodeClick(tgt);
         }
         e.consume();
     }
 
-    /* ===== Hintergrund‑Klick ================================== */
-    private void handleBackgroundClick(double x, double y) {
-        switch (currentTool) {
-            case SELECT -> clearSelection();
-            case WALL   -> addWall(x, y);
-            case ROOM   -> addRoom((int) x, (int) y);
-            case FLOOR  -> addFloor(x, y);
-            default     -> {}
-        }
-    }
 
     /* ===== Node‑Klick ========================================= */
     private void handleNodeClick(Node node) {
-        /*
-         * Wenn auf eine Wand (oder deren untergeordnete Nodes) geklickt wurde,
-         * wollen wir den zugehörigen RoomNode selektieren, damit die
-         * Resize‑Griffe sichtbar werden.
-         */
+        // 1) Если это клик по стене или её ручке — выбираем прямо её
+        Node p = node;
+        
+
+        // 2) Иначе, если это что-то внутри комнаты, но не стена — выбираем RoomNode
         if (!(node instanceof RoomNode)) {
-            Node p = node;
-            while (p != null && !(p instanceof RoomNode) && p != canvas) {
+            p = node;
+            while (p != null && p != canvas && !(p instanceof RoomNode)) {
                 p = p.getParent();
             }
             if (p instanceof RoomNode) {
-                node = p; // RoomNode gefunden → als Selektionsziel setzen
-            }
+                node = p;
+            } else if (!(node instanceof WallNode)) {
+                p = node;
+                while (p != null && p != canvas) {
+                        if (p instanceof WallNode) {
+                            node = p;      // выбрали WallNode
+                            break;
+                        }
+                        p = p.getParent();
+                    }
+            } 
         }
-
+        
+                
+        // дальше — как было
         switch (currentTool) {
             case DELETE -> deleteNodeWithValidation(node);
             case SELECT -> selectNode(node);
-            case HAND   -> {/* Drag wird von makeSelectable() behandelt */}
             default     -> {}
         }
     }
+
 
 
     /* ------------------------------------------------------------
@@ -138,6 +111,7 @@ public class CanvasController {
         mainController.commitWall(wall);
 
         WallNode wn = new WallNode(wall);
+        wn.enableLineDrag();
         makeSelectable(wn);
         canvas.getChildren().add(wn);
         canvas.registerNode(wn, wall);
@@ -151,7 +125,7 @@ public class CanvasController {
         mainController.commitRoom(room);
 
         RoomNode rn = new RoomNode(room);
-        makeSelectable(rn); // NUR Auswahl, Cursor, Sichtbarkeit
+        makeSelectable(rn); 
         canvas.getChildren().add(rn);
         canvas.registerNode(rn, room);
 
@@ -174,65 +148,38 @@ public class CanvasController {
 
     private void makeSelectable(Node node) {
         node.setOnMouseClicked(e -> {
+            if (currentTool != ToolType.SELECT) return;
             e.consume();
-            if (currentTool == ToolType.DELETE) {
-                canvas.getChildren().remove(node);
-                if (node == selectedNode) selectedNode = null;
-                return;
+
+            // find effective RoomNode or WallNode
+            Node eff = node;
+            while (eff != null && eff != canvas
+                   && !(eff instanceof RoomNode)
+                   && !(eff instanceof WallNode)) {
+                eff = eff.getParent();
             }
-            if (selectedNode != null && selectedNode != node) {
-                unselectCurrent();
+            if (selectedNode != null && selectedNode != eff) {
+                clearSelection();
             }
-            selectedNode = node;
-            if (node instanceof RoomNode room) {
-                room.setHandlesVisible(true);
-            }
-            node.setCursor(Cursor.MOVE);
-        });
+            selectedNode = eff;
+            if (eff instanceof RoomNode rn) rn.setHandlesVisible(true);
+            else if (eff instanceof WallNode wn) wn.setHandlesVisible(true);
 
-        node.setOnMousePressed(e -> {
-            dragStartX = e.getSceneX();
-            dragStartY = e.getSceneY();
-        });
-
-        node.setOnMouseDragged(e -> {
-            if (currentTool != ToolType.HAND) return;
-
-            double dx = e.getSceneX() - dragStartX;
-            double dy = e.getSceneY() - dragStartY;
-
-            if (node instanceof WallNode wallNode) {
-                wallNode.setStartX(wallNode.getStartX() + dx);
-                wallNode.setStartY(wallNode.getStartY() + dy);
-                wallNode.setEndX(wallNode.getEndX() + dx);
-                wallNode.setEndY(wallNode.getEndY() + dy);
-                wallNode.updateFromView();
-            } else if (!(node instanceof RoomNode)) {
-                node.setLayoutX(node.getLayoutX() + dx);
-                node.setLayoutY(node.getLayoutY() + dy);
-            }
-
-            dragStartX = e.getSceneX();
-            dragStartY = e.getSceneY();
-            e.consume();
+            // Cursor bleibt Default – Drag machen RoomNode/WallNode selbst
         });
     }
 
-    private void unselectCurrent() {
-        if (selectedNode instanceof RoomNode room) {
-            room.setHandlesVisible(false);
-        }
-        selectedNode = null;
-    }
 
     private void selectNode(Node node) {
         clearSelection();
         selectedNode = node;
         if (node instanceof RoomNode rn) rn.setHandlesVisible(true);
+        else if (node instanceof WallNode wn) wn.setHandlesVisible(true);
     }
 
     private void clearSelection() {
         if (selectedNode instanceof RoomNode rn) rn.setHandlesVisible(false);
+        else if (selectedNode instanceof WallNode wn) wn.setHandlesVisible(false);
         selectedNode = null;
     }
 
@@ -290,19 +237,6 @@ public class CanvasController {
         alert.showAndWait();
     }
 
-    private void refreshAllRoomNodes() {
-        for (Node n : canvas.getChildren()) {
-            if (n instanceof RoomNode rn) {
-                rn.refreshFromModel();
 
-                /* ❹: Model-Mapping aktualisieren, damit DELETE etc. wieder passen */
-                WallNode[] wns = rn.getWallNodes();
-                List<Wall>  ws = rn.getRoom().getWalls();
-                for (int i = 0; i < 4; i++) {
-                    canvas.registerNode(wns[i], ws.get(i));   // überschreibt alten Eintrag
-                }
-            }
-        }
-    }
 
 } 
