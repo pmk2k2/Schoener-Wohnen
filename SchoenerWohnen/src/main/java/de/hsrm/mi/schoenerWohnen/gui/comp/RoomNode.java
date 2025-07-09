@@ -1,10 +1,11 @@
-/* ===== 2. View: RoomNode  ===================================== */
 package de.hsrm.mi.schoenerWohnen.gui.comp;
 
 import java.util.List;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import javafx.scene.Cursor;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
@@ -13,25 +14,29 @@ import javafx.scene.shape.Circle;
 
 public class RoomNode extends Pane {
 
-    private final Room room;          // ▶ gemeinsames Modell
-    private final WallNode[] wn = new WallNode[4];     // N, E, S, W
-    private final Circle[]   handle = new Circle[4];   // jeweils Mitte der Seite
+    private final Room room;
+    private final MainController mainController;
+    private final WallNode[] wn = new WallNode[4]; // N, E, S, W
+    private final Circle[] handle = new Circle[4];
     private double dragStartX, dragStartY;
 
-    public RoomNode(Room room) {
+    private double oldLeft, oldTop, oldRight, oldBottom;
+
+
+    public RoomNode(Room room, MainController mainController) {
         this.room = room;
+        this.mainController = mainController;
         setPickOnBounds(false);
 
-        /* 4 WallNodes aus den Modell-Wänden erstellen */
-        List<Wall> w = room.getWalls();
+        List<Wall> walls = room.getWalls();
         for (int i = 0; i < 4; i++) {
-            wn[i] = new WallNode(w.get(i));   // <-- dieselben Objekte!
+            wn[i] = new WallNode(walls.get(i), mainController);
         }
 
-        /* Resize-Griffe */
         for (int i = 0; i < 4; i++) {
             handle[i] = createHandle();
         }
+
         syncHandlePositions();
         setHandlesVisible(false);
 
@@ -40,11 +45,9 @@ public class RoomNode extends Pane {
 
         setupDrag();
         setupResize();
-        setupDragForWalls(); 
-
+        setupDragForWalls();
     }
 
-    /* ------------- Resize-Griffe ---------------------------------- */
     private Circle createHandle() {
         Circle c = new Circle(6, Color.RED);
         c.setStroke(Color.BLACK);
@@ -58,7 +61,6 @@ public class RoomNode extends Pane {
     }
 
     private void syncHandlePositions() {
-        // index-Konvention: 0=N, 1=E, 2=S, 3=W
         handle[0].setCenterX(midX(wn[0]));
         handle[0].setCenterY(wn[0].getStartY());
 
@@ -72,45 +74,43 @@ public class RoomNode extends Pane {
         handle[1].setCenterY(midY(wn[1]));
     }
 
-    private double midX(WallNode w) { return (w.getStartX() + w.getEndX()) * .5; }
-    private double midY(WallNode w) { return (w.getStartY() + w.getEndY()) * .5; }
+    private double midX(WallNode w) { return (w.getStartX() + w.getEndX()) * 0.5; }
+    private double midY(WallNode w) { return (w.getStartY() + w.getEndY()) * 0.5; }
 
-    /* ------------- Resize-Logik ----------------------------------- */
     private void setupResize() {
-        /* Oben (index 0) */
-        handle[0].setOnMouseDragged(e -> {
-            double y = e.getSceneY();
-            room.resize(Double.NaN, y, null, null); // nur TOP ändern
-            syncWallsAndHandles();
-        });
-        /* Unten (index 2) */
-        handle[2].setOnMouseDragged(e -> {
-            double y = e.getSceneY();
-            room.resize(Double.NaN, null, null, y); // nur BOTTOM
-            syncWallsAndHandles();
-        });
-        /* Links (index 3) */
-        handle[3].setOnMouseDragged(e -> {
-            double x = e.getSceneX();
-            room.resize(x, null, null, null);       // nur LEFT
-            syncWallsAndHandles();
-        });
-        /* Rechts (index 1) */
-        handle[1].setOnMouseDragged(e -> {
-            double x = e.getSceneX();
-            room.resize(Double.NaN, null, x, null); // nur RIGHT
-            syncWallsAndHandles();
-        });
+        for (int i = 0; i < 4; i++) {
+            final int index = i;
+            handle[i].setOnMousePressed(e -> backupRoomCoordinates());
+
+            handle[i].setOnMouseDragged(e -> {
+                double x = e.getSceneX(), y = e.getSceneY();
+                switch (index) {
+                    case 0 -> room.resize(Double.NaN, y, null, null);
+                    case 2 -> room.resize(Double.NaN, null, null, y);
+                    case 3 -> room.resize(x, null, null, null);
+                    case 1 -> room.resize(Double.NaN, null, x, null);
+                }
+                syncWallsAndHandles();
+            });
+
+            handle[i].setOnMouseReleased(e -> {
+                if (!isRoomValid()) {
+                    restoreRoomCoordinates();
+                    syncWallsAndHandles();
+                }
+            });
+        }
     }
 
-    /* ------------- Drag-Logik ------------------------------------ */
     private void setupDrag() {
         this.setOnMousePressed(e -> {
             if (!(e.getTarget() instanceof Circle)) {
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
+                backupRoomCoordinates();
             }
         });
+
         this.setOnMouseDragged(e -> {
             if (!(e.getTarget() instanceof Circle)) {
                 double dx = e.getSceneX() - dragStartX;
@@ -121,6 +121,13 @@ public class RoomNode extends Pane {
                 dragStartY = e.getSceneY();
             }
         });
+
+        this.setOnMouseReleased(e -> {
+            if (!isRoomValid()) {
+                restoreRoomCoordinates();
+                syncWallsAndHandles();
+            }
+        });
     }
 
     private void setupDragForWalls() {
@@ -128,8 +135,10 @@ public class RoomNode extends Pane {
             w.setOnMousePressed(e -> {
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
+                backupRoomCoordinates();
                 e.consume();
             });
+
             w.setOnMouseDragged(e -> {
                 double dx = e.getSceneX() - dragStartX;
                 double dy = e.getSceneY() - dragStartY;
@@ -139,26 +148,70 @@ public class RoomNode extends Pane {
                 dragStartY = e.getSceneY();
                 e.consume();
             });
+
+            w.setOnMouseReleased(e -> {
+                if (!isRoomValid()) {
+                    restoreRoomCoordinates();
+                    syncWallsAndHandles();
+                }
+                e.consume();
+            });
         }
     }
 
-    /* ------------- Hilfen ---------------------------------------- */
+    private void backupRoomCoordinates() {
+        oldLeft = room.getLeft();
+        oldTop = room.getTop();
+        oldRight = room.getRight();
+        oldBottom = room.getBottom();
+    }
+
+    private void restoreRoomCoordinates() {
+        room.resize(oldLeft, oldTop, oldRight, oldBottom);
+    }
+
+    private boolean isRoomValid() {
+        var violations = mainController.validateRoom(room);
+        if (!violations.isEmpty()) {
+            showViolations(violations);
+            return false;
+        }
+        return true;
+    }
+
     private void syncWallsAndHandles() {
         for (WallNode w : wn) w.syncWithModel();
         syncHandlePositions();
     }
 
     public void refreshFromModel() {
-        List<Wall> mw = room.getWalls();          // aktuelle Modell-Liste
+        List<Wall> mw = room.getWalls();
         for (int i = 0; i < 4; i++) {
-            if (wn[i].getWall() != mw.get(i)) {   // wurde in ProjectService ersetzt?
-                wn[i].setWall(mw.get(i));         // ❸: UI-Linie an neue Wall binden
+            if (wn[i].getWall() != mw.get(i)) {
+                wn[i].setWall(mw.get(i));
             }
         }
-        syncWallsAndHandles();                    // Positionen aktualisieren
+        syncWallsAndHandles();
     }
 
-    /* ------------- API ------------------------------------------- */
     public WallNode[] getWallNodes() { return wn; }
-    public Room       getRoom()      { return room; }
+    public Room getRoom() { return room; }
+
+    private void showViolations(List<RuleViolation> violations) {
+        if (violations.isEmpty()) return;
+
+        String msg = violations.stream()
+                .map(RuleViolation::getMessage)
+                .distinct()
+                .reduce("", (a, b) -> a + "\n - " + b);
+
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+            javafx.scene.control.Alert.AlertType.WARNING
+        );
+        alert.setTitle("Regelverletzung");
+        alert.setHeaderText("Ungültige Raumposition");
+        alert.setContentText(msg.trim());
+        alert.showAndWait();
+    }
+
 }

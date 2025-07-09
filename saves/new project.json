@@ -1,7 +1,210 @@
 {
-  "id": 1751825476426,
+  "id": 1752071548104,
   "name": "New Project",
   "floors": [],
-  "rooms": [],
-  "walls": []
+  "rooms": [
+    {
+      "id": "19ffb1a0-7eb7-453c-936c-122b7b21a47a",
+      "origin": {
+        "x": 173,
+        "y": 270
+      },
+      "width": 150.0,
+      "height": 100.0,
+      "walls": [
+        {
+          "id": "3b666cf8-4e50-4d25-aa9d-1ef3d598327d",
+          "startX": 173.0,
+          "startY": 270.0,
+          "endX": 323.0,
+          "endY": 270.0
+        },
+        {
+          "id": "e3b45658-0e53-42a5-abd8-7cf52e3a4411",
+          "startX": 323.0,
+          "startY": 270.0,
+          "endX": 323.0,
+          "endY": 370.0
+        },
+        {
+          "id": "360a7d06-7c67-4d6e-8317-2094688aba4b",
+          "startX": 323.0,
+          "startY": 370.0,
+          "endX": 173.0,
+          "endY": 370.0
+        },
+        {
+          "id": "747af478-7c0e-46cf-81b8-c6be108ab46e",
+          "startX": 173.0,
+          "startY": 370.0,
+          "endX": 173.0,
+          "endY": 270.0
+        }
+      ]
+    },
+    {
+      "id": "460355f9-d8c3-44f4-8e5b-d5b7877a0f37",
+      "origin": {
+        "x": 392,
+        "y": 364
+      },
+      "width": 150.0,
+      "height": 100.0,
+      "walls": [
+        {
+          "id": "72a10e9f-5b5d-496c-a4c8-587fd9cb142a",
+          "startX": 392.0,
+          "startY": 364.0,
+          "endX": 542.0,
+          "endY": 364.0
+        },
+        {
+          "id": "50ccc27e-d926-4271-9bee-080b125956c5",
+          "startX": 542.0,
+          "startY": 364.0,
+          "endX": 542.0,
+          "endY": 464.0
+        },
+        {
+          "id": "dcae1951-2caa-4c7e-b9a4-b53327b78596",
+          "startX": 542.0,
+          "startY": 464.0,
+          "endX": 392.0,
+          "endY": 464.0
+        },
+        {
+          "id": "d3846e31-2280-413f-8b74-70a5e3794d58",
+          "startX": 392.0,
+          "startY": 464.0,
+          "endX": 392.0,
+          "endY": 364.0
+        }
+      ]
+    },
+    {
+      "id": "0817ac68-7d08-4f94-b5d7-9a23417b6c9d",
+      "origin": {
+        "x": 507,
+        "y": 187
+      },
+      "width": 150.0,
+      "height": 100.0,
+      "walls": [
+        {
+          "id": "baa6e5bf-0762-4fa6-9dac-0dd25d60ca84",
+          "startX": 507.0,
+          "startY": 187.0,
+          "endX": 657.0,
+          "endY": 187.0
+        },
+        {
+          "id": "6d94c2db-f3cc-4b73-b6e6-3278b80f71dd",
+          "startX": 657.0,
+          "startY": 187.0,
+          "endX": 657.0,
+          "endY": 287.0
+        },
+        {
+          "id": "d920bde9-b410-446c-b9a7-0775a21532e2",
+          "startX": 657.0,
+          "startY": 287.0,
+          "endX": 507.0,
+          "endY": 287.0
+        },
+        {
+          "id": "7c503499-519a-4487-b2e8-aee464a90060",
+          "startX": 507.0,
+          "startY": 287.0,
+          "endX": 507.0,
+          "endY": 187.0
+        }
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "3b666cf8-4e50-4d25-aa9d-1ef3d598327d",
+      "startX": 173.0,
+      "startY": 270.0,
+      "endX": 323.0,
+      "endY": 270.0
+    },
+    {
+      "id": "e3b45658-0e53-42a5-abd8-7cf52e3a4411",
+      "startX": 323.0,
+      "startY": 270.0,
+      "endX": 323.0,
+      "endY": 370.0
+    },
+    {
+      "id": "360a7d06-7c67-4d6e-8317-2094688aba4b",
+      "startX": 323.0,
+      "startY": 370.0,
+      "endX": 173.0,
+      "endY": 370.0
+    },
+    {
+      "id": "747af478-7c0e-46cf-81b8-c6be108ab46e",
+      "startX": 173.0,
+      "startY": 370.0,
+      "endX": 173.0,
+      "endY": 270.0
+    },
+    {
+      "id": "72a10e9f-5b5d-496c-a4c8-587fd9cb142a",
+      "startX": 392.0,
+      "startY": 364.0,
+      "endX": 542.0,
+      "endY": 364.0
+    },
+    {
+      "id": "50ccc27e-d926-4271-9bee-080b125956c5",
+      "startX": 542.0,
+      "startY": 364.0,
+      "endX": 542.0,
+      "endY": 464.0
+    },
+    {
+      "id": "dcae1951-2caa-4c7e-b9a4-b53327b78596",
+      "startX": 542.0,
+      "startY": 464.0,
+      "endX": 392.0,
+      "endY": 464.0
+    },
+    {
+      "id": "d3846e31-2280-413f-8b74-70a5e3794d58",
+      "startX": 392.0,
+      "startY": 464.0,
+      "endX": 392.0,
+      "endY": 364.0
+    },
+    {
+      "id": "baa6e5bf-0762-4fa6-9dac-0dd25d60ca84",
+      "startX": 507.0,
+      "startY": 187.0,
+      "endX": 657.0,
+      "endY": 187.0
+    },
+    {
+      "id": "6d94c2db-f3cc-4b73-b6e6-3278b80f71dd",
+      "startX": 657.0,
+      "startY": 187.0,
+      "endX": 657.0,
+      "endY": 287.0
+    },
+    {
+      "id": "d920bde9-b410-446c-b9a7-0775a21532e2",
+      "startX": 657.0,
+      "startY": 287.0,
+      "endX": 507.0,
+      "endY": 287.0
+    },
+    {
+      "id": "7c503499-519a-4487-b2e8-aee464a90060",
+      "startX": 507.0,
+      "startY": 287.0,
+      "endX": 507.0,
+      "endY": 187.0
+    }
+  ]
 }

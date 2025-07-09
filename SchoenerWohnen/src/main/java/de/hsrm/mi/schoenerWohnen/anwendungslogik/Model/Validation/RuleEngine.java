@@ -27,6 +27,7 @@ public class RuleEngine {
      */
     private void registerDefaultRules() {
         registerRule(new NoRoomOverlapRule());
+        registerRule(new NoWallOverlapRule());
         // TODO: register additional rules, e.g.:
         // registerRule(new RoomWithinFloorBoundsRule());
         // registerRule(new WallIntersectionRule());

@@ -28,7 +28,6 @@ public class MainWindow extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        mainController = new MainController();
         MenuController menuController = new MenuController(primaryStage, mainController);
         canvasPane = new CanvasPane();
         toolBarPane = new ToolBarPane();

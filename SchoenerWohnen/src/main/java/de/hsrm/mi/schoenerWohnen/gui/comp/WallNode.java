@@ -1,6 +1,7 @@
 package de.hsrm.mi.schoenerWohnen.gui.comp;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.input.MouseEvent;
@@ -14,12 +15,17 @@ public class WallNode extends Pane {
     private final Line line = new Line();
     private final Circle startHandle = new Circle(6, Color.BLUE);
     private final Circle endHandle   = new Circle(6, Color.BLUE);
+    private final MainController mainController;
+    private double oldLeft, oldTop, oldRight, oldBottom;
+
 
     // für das Draggen der Linie
     private double dragStartX, dragStartY;
 
-    public WallNode(Wall wall) {
+    public WallNode(Wall wall, MainController mainController) {
         this.wall = wall;
+        this.mainController = mainController;
+
 
         setPickOnBounds(false);
         line.setPickOnBounds(false);

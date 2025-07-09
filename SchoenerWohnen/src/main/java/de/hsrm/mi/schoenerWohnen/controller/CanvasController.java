@@ -110,7 +110,7 @@ public class CanvasController {
         if (!validateAndShow(wall)) return;
         mainController.commitWall(wall);
 
-        WallNode wn = new WallNode(wall);
+        WallNode wn = new WallNode(wall, mainController);
         wn.enableLineDrag();
         makeSelectable(wn);
         canvas.getChildren().add(wn);
@@ -124,7 +124,7 @@ public class CanvasController {
         if (!validateAndShow(room)) return;
         mainController.commitRoom(room);
 
-        RoomNode rn = new RoomNode(room);
+        RoomNode rn = new RoomNode(room, mainController);
         makeSelectable(rn); 
         canvas.getChildren().add(rn);
         canvas.registerNode(rn, room);

@@ -32,6 +32,15 @@ public class Room {
         walls.add(new Wall(x, bottom, x, y));      // Links
     }
 
+    public void update(double x, double y, double width, double height) {
+        origin.setX((int)x);
+        origin.setY((int)y);
+        this.width = width;
+        this.height = height;
+        rebuildWalls();
+    }
+
+
     public UUID getId() {
         return id;
     }

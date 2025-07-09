@@ -1,11 +1,13 @@
 package de.hsrm.mi.schoenerWohnen.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
+import javafx.scene.control.Alert;
 
 public class MainController {
 
@@ -67,5 +69,19 @@ public class MainController {
 
     public void redo() {
         projectService.redo();
+    }
+
+    public void showViolations(List<RuleViolation> violations) {
+        if (violations == null || violations.isEmpty()) return;
+
+        String msg = violations.stream()
+            .map(RuleViolation::getMessage)
+            .collect(Collectors.joining("\n"));
+
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Regelverletzung");
+        alert.setHeaderText("Ungültige Aktion");
+        alert.setContentText(msg);
+        alert.showAndWait();
     }
 }
