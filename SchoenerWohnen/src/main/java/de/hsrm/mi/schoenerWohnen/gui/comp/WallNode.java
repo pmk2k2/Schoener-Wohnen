@@ -1,6 +1,7 @@
 package de.hsrm.mi.schoenerWohnen.gui.comp;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.ChangeWallCommand;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
@@ -16,10 +17,14 @@ public class WallNode extends Pane {
     private final Circle startHandle = new Circle(6, Color.BLUE);
     private final Circle endHandle   = new Circle(6, Color.BLUE);
     private final MainController mainController;
-    private double oldLeft, oldTop, oldRight, oldBottom;
+    private double oldStartX, oldStartY, oldEndX, oldEndY;
 
-
-    // für das Draggen der Linie
+    private void backupWallCoordinates() {
+        oldStartX = wall.getStartX();
+        oldStartY = wall.getStartY();
+        oldEndX = wall.getEndX();
+        oldEndY = wall.getEndY();
+    }
     private double dragStartX, dragStartY;
 
     public WallNode(Wall wall, MainController mainController) {
@@ -39,10 +44,8 @@ public class WallNode extends Pane {
 
         syncWithModel();
         setupResizeHandles();
-        // **kein** setupLineDrag() hier mehr!
     }
 
-    /** Macht die Wand einzeln per Line-Drag verschiebbar. */
     public void enableLineDrag() {
         line.setCursor(Cursor.MOVE);
 
@@ -50,6 +53,7 @@ public class WallNode extends Pane {
             if (e.isPrimaryButtonDown()) {
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
+                backupWallCoordinates();  // store old for MoveCommand
                 e.consume();
             }
         });
@@ -65,6 +69,17 @@ public class WallNode extends Pane {
             updateFromView();
             dragStartX = e.getSceneX();
             dragStartY = e.getSceneY();
+            e.consume();
+        });
+
+        line.setOnMouseReleased(e -> {
+
+            mainController.execute(
+                new ChangeWallCommand(
+                    mainController.getProjectService(),
+                    wall, oldStartX, oldStartY, oldEndX, oldEndY
+                )
+            );
             e.consume();
         });
     }
@@ -93,12 +108,35 @@ public class WallNode extends Pane {
         startHandle.setCursor(Cursor.HAND);
         endHandle  .setCursor(Cursor.HAND);
 
+        startHandle.setOnMousePressed(e -> {
+            backupWallCoordinates();  
+            e.consume();
+        });
+
         startHandle.setOnMouseDragged(e -> {
             Point2D p = sceneToLocal(e.getSceneX(), e.getSceneY());
             line.setStartX(p.getX());
             line.setStartY(p.getY());
             syncHandlePositions();
             updateFromView();
+            e.consume();
+        });
+
+        startHandle.setOnMouseReleased(e -> {
+
+            mainController.execute(
+                new ChangeWallCommand(
+                    mainController.getProjectService(),
+                    wall, oldStartX, oldStartY, oldEndX, oldEndY
+                )
+            );
+            e.consume();
+        });
+
+        endHandle.addEventFilter(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
+
+        endHandle.setOnMousePressed(e -> {
+            backupWallCoordinates();
             e.consume();
         });
 
@@ -111,8 +149,16 @@ public class WallNode extends Pane {
             e.consume();
         });
 
-        startHandle.addEventFilter(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
-        endHandle  .addEventFilter(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
+        endHandle.setOnMouseReleased(e -> {
+
+            mainController.execute(
+                new ChangeWallCommand(
+                    mainController.getProjectService(),
+                    wall, oldStartX, oldStartY, oldEndX, oldEndY
+                )
+            );
+            e.consume();
+        });
 
         setHandlesVisible(false);
     }
@@ -123,7 +169,6 @@ public class WallNode extends Pane {
     }
 
 
-    // getters & setters …
 
     public Line getLine()      { return line; }
     public Wall getWall()      { return wall; }

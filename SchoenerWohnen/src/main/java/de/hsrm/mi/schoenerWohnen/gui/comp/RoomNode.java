@@ -5,6 +5,8 @@ import java.util.List;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveRoomCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.ResizeRoomCommand;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import javafx.scene.Cursor;
 import javafx.scene.input.MouseEvent;
@@ -19,6 +21,10 @@ public class RoomNode extends Pane {
     private final WallNode[] wn = new WallNode[4]; // N, E, S, W
     private final Circle[] handle = new Circle[4];
     private double dragStartX, dragStartY;
+    double dx, dy;
+    private boolean dragging = false;
+
+
 
     private double oldLeft, oldTop, oldRight, oldBottom;
 
@@ -43,7 +49,6 @@ public class RoomNode extends Pane {
         getChildren().addAll(wn);
         getChildren().addAll(handle);
 
-        setupDrag();
         setupResize();
         setupDragForWalls();
     }
@@ -97,38 +102,25 @@ public class RoomNode extends Pane {
                 if (!isRoomValid()) {
                     restoreRoomCoordinates();
                     syncWallsAndHandles();
-                }
-            });
+                } else {
+
+
+
+                // Command mit altem und neuem Rechteck ausführen
+                mainController.execute(
+                  new ResizeRoomCommand(
+                    mainController.getProjectService(),
+                    room, oldLeft, oldTop, oldRight, oldBottom
+                  )
+                );
+                syncWallsAndHandles();
+                e.consume();
+            }
+            e.consume();
+        });
         }
     }
 
-    private void setupDrag() {
-        this.setOnMousePressed(e -> {
-            if (!(e.getTarget() instanceof Circle)) {
-                dragStartX = e.getSceneX();
-                dragStartY = e.getSceneY();
-                backupRoomCoordinates();
-            }
-        });
-
-        this.setOnMouseDragged(e -> {
-            if (!(e.getTarget() instanceof Circle)) {
-                double dx = e.getSceneX() - dragStartX;
-                double dy = e.getSceneY() - dragStartY;
-                room.move(dx, dy);
-                syncWallsAndHandles();
-                dragStartX = e.getSceneX();
-                dragStartY = e.getSceneY();
-            }
-        });
-
-        this.setOnMouseReleased(e -> {
-            if (!isRoomValid()) {
-                restoreRoomCoordinates();
-                syncWallsAndHandles();
-            }
-        });
-    }
 
     private void setupDragForWalls() {
         for (WallNode w : wn) {
@@ -136,26 +128,50 @@ public class RoomNode extends Pane {
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
                 backupRoomCoordinates();
+                dragging = false;            // Reset vor jedem neuen Drag‐Zyklus
                 e.consume();
+
             });
 
-            w.setOnMouseDragged(e -> {
-                double dx = e.getSceneX() - dragStartX;
-                double dy = e.getSceneY() - dragStartY;
-                room.move(dx, dy);
+        w.setOnMouseDragged(e -> {
+            dragging = true;             // Sobald hier einmal reinkommt, war es ein Drag
+            dx = e.getSceneX() - dragStartX;
+            dy = e.getSceneY() - dragStartY;
+            room.move(dx, dy);
+            syncWallsAndHandles();
+            dragStartX = e.getSceneX();
+            dragStartY = e.getSceneY();
+            e.consume();
+        });
+
+        w.setOnMouseReleased(e -> {
+            if (!dragging) {
+                // war kein Drag, nur ein Klick → nix tun
+                e.consume();
+                return;
+            }
+
+            // 1) Gesamtes Delta ermitteln
+            double totalDx = room.getLeft() - oldLeft;
+            double totalDy = room.getTop()  - oldTop;
+
+            if (!isRoomValid()) {
+                // reset
+                restoreRoomCoordinates();
                 syncWallsAndHandles();
-                dragStartX = e.getSceneX();
-                dragStartY = e.getSceneY();
+            } else {
+                // echten Move-Command ausführen
+                mainController.execute(new MoveRoomCommand(
+                    mainController.getProjectService(),
+                    room,
+                    totalDx, totalDy
+                ));
+                syncWallsAndHandles();
                 e.consume();
-            });
 
-            w.setOnMouseReleased(e -> {
-                if (!isRoomValid()) {
-                    restoreRoomCoordinates();
-                    syncWallsAndHandles();
-                }
-                e.consume();
-            });
+            }
+            e.consume();
+        });
         }
     }
 

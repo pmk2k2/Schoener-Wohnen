@@ -12,6 +12,8 @@ public class Project {
     private final List<Floor> floors;
     private final List<Room> rooms;
     private final List<Wall> walls;
+    private final List<PlanObject> planObjects = new ArrayList<>();
+
 
 
     private transient  Path filePath;
@@ -22,6 +24,9 @@ public class Project {
         this.floors = new ArrayList<>();
         this.rooms = new ArrayList<>();
         this.walls = new ArrayList<>();
+    }
+    public List<PlanObject> getPlanObjects() { 
+        return planObjects;
     }
 
     public List<Wall> getWalls() {

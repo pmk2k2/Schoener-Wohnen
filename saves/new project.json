@@ -4,13 +4,91 @@
   "floors": [],
   "rooms": [
     {
+      "id": "1a34592f-4ced-48c0-b2f8-0d2854a1a733",
+      "origin": {
+        "x": 302,
+        "y": 197
+      },
+      "width": 150.0,
+      "height": 263.0,
+      "walls": [
+        {
+          "id": "dd94658e-ce62-4741-9896-0c7050a2081e",
+          "startX": 302.0,
+          "startY": 197.0,
+          "endX": 452.0,
+          "endY": 197.0
+        },
+        {
+          "id": "3c7cded7-9201-4047-9d32-d689f89285d3",
+          "startX": 452.0,
+          "startY": 197.0,
+          "endX": 452.0,
+          "endY": 460.0
+        },
+        {
+          "id": "3778888a-1bc8-4911-82b4-f8cb0d1098e3",
+          "startX": 452.0,
+          "startY": 460.0,
+          "endX": 302.0,
+          "endY": 460.0
+        },
+        {
+          "id": "bacad096-b9b3-48fe-ab67-a49937b52ae1",
+          "startX": 302.0,
+          "startY": 460.0,
+          "endX": 302.0,
+          "endY": 197.0
+        }
+      ]
+    },
+    {
+      "id": "d7fab9eb-d18f-4a7b-9c66-db8e484c1c9f",
+      "origin": {
+        "x": 151,
+        "y": 197
+      },
+      "width": 150.0,
+      "height": 108.0,
+      "walls": [
+        {
+          "id": "aeb50ce7-7d5d-4688-8f75-9b9ee9c95ef8",
+          "startX": 151.0,
+          "startY": 197.0,
+          "endX": 301.0,
+          "endY": 197.0
+        },
+        {
+          "id": "a10c5a48-b1d2-4766-84cc-f6d56b60513c",
+          "startX": 301.0,
+          "startY": 197.0,
+          "endX": 301.0,
+          "endY": 305.0
+        },
+        {
+          "id": "730e4930-658c-4713-a651-c9c4ddd5d11f",
+          "startX": 301.0,
+          "startY": 305.0,
+          "endX": 151.0,
+          "endY": 305.0
+        },
+        {
+          "id": "2646b872-214e-4b0d-9c64-84fbca704b08",
+          "startX": 151.0,
+          "startY": 305.0,
+          "endX": 151.0,
+          "endY": 197.0
+        }
+      ]
+    },
+    {
       "id": "7897fb05-3525-4f60-92ef-6adcfb5d8940",
       "origin": {
         "x": 151,
         "y": 305
       },
       "width": 150.0,
-      "height": 100.0,
+      "height": 155.0,
       "walls": [
         {
           "id": "9cc101d6-62d6-41d6-8d0e-b972451e6e6f",
@@ -24,60 +102,21 @@
           "startX": 301.0,
           "startY": 305.0,
           "endX": 301.0,
-          "endY": 405.0
+          "endY": 460.0
         },
         {
           "id": "8df9a5a8-c75f-41b9-a13d-630363ba2185",
           "startX": 301.0,
-          "startY": 405.0,
+          "startY": 460.0,
           "endX": 151.0,
-          "endY": 405.0
+          "endY": 460.0
         },
         {
           "id": "64dafa07-67e5-4e8b-b321-6be5bbe5cdf8",
           "startX": 151.0,
-          "startY": 405.0,
+          "startY": 460.0,
           "endX": 151.0,
           "endY": 305.0
-        }
-      ]
-    },
-    {
-      "id": "d7fab9eb-d18f-4a7b-9c66-db8e484c1c9f",
-      "origin": {
-        "x": 423,
-        "y": 487
-      },
-      "width": 150.0,
-      "height": 100.0,
-      "walls": [
-        {
-          "id": "aeb50ce7-7d5d-4688-8f75-9b9ee9c95ef8",
-          "startX": 423.0,
-          "startY": 487.0,
-          "endX": 573.0,
-          "endY": 487.0
-        },
-        {
-          "id": "a10c5a48-b1d2-4766-84cc-f6d56b60513c",
-          "startX": 573.0,
-          "startY": 487.0,
-          "endX": 573.0,
-          "endY": 587.0
-        },
-        {
-          "id": "730e4930-658c-4713-a651-c9c4ddd5d11f",
-          "startX": 573.0,
-          "startY": 587.0,
-          "endX": 423.0,
-          "endY": 587.0
-        },
-        {
-          "id": "2646b872-214e-4b0d-9c64-84fbca704b08",
-          "startX": 423.0,
-          "startY": 587.0,
-          "endX": 423.0,
-          "endY": 487.0
         }
       ]
     }
@@ -138,6 +177,34 @@
       "startY": 587.0,
       "endX": 423.0,
       "endY": 487.0
+    },
+    {
+      "id": "dd94658e-ce62-4741-9896-0c7050a2081e",
+      "startX": 302.0,
+      "startY": 197.0,
+      "endX": 452.0,
+      "endY": 197.0
+    },
+    {
+      "id": "3c7cded7-9201-4047-9d32-d689f89285d3",
+      "startX": 452.0,
+      "startY": 197.0,
+      "endX": 452.0,
+      "endY": 460.0
+    },
+    {
+      "id": "3778888a-1bc8-4911-82b4-f8cb0d1098e3",
+      "startX": 452.0,
+      "startY": 460.0,
+      "endX": 302.0,
+      "endY": 460.0
+    },
+    {
+      "id": "bacad096-b9b3-48fe-ab67-a49937b52ae1",
+      "startX": 302.0,
+      "startY": 460.0,
+      "endX": 302.0,
+      "endY": 197.0
     }
   ]
 }

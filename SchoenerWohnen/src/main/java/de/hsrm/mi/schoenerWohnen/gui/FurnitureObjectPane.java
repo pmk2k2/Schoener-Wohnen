@@ -2,11 +2,16 @@ package de.hsrm.mi.schoenerWohnen.gui;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Popup;
 
 public class FurnitureObjectPane extends Pane {
@@ -32,7 +37,7 @@ public class FurnitureObjectPane extends Pane {
 
         getChildren().add(furnitureBox);
 
-        Popup chairPopup = createImagePopup("/img/FurnitureObjektsPane/Stuhl/Stuhl", 4);
+        Popup chairPopup = createImagePopup("/img/FurnitureObjektsPane/Stuhl/Stuhl", 3);
         Popup sofaPopup = createImagePopup("/img/FurnitureObjektsPane/Sofa_Sessel/Sofa", 5);
         Popup bedPopup = createImagePopup("/img/FurnitureObjektsPane/Bett/Bett", 6);
 
@@ -48,23 +53,35 @@ public class FurnitureObjectPane extends Pane {
 
         for (int i = 1; i <= count; i++) {
             String path = basePath + i + ".png";
-            Image image = new Image(getClass().getResourceAsStream(path));
-            ImageView imageView = new ImageView(image);
-            imageView.setFitWidth(80);
-            imageView.setFitHeight(80);
+            Image img   = new Image(getClass().getResourceAsStream(path));
+            ImageView iv = new ImageView(img);
+            iv.setFitWidth(80); iv.setFitHeight(80);
 
-            Button btn = new Button();
-            btn.setGraphic(imageView);
+            Button btn  = new Button();
+            btn.setGraphic(iv);
             btn.setStyle("-fx-background-color: transparent; -fx-padding: 5;");
 
-            btn.setOnAction(e -> {
-                System.out.println("Gewaehlt: " + path);
-                popup.hide();
+            /* ⬇️  НОВОЕ: начинаем Drag & Drop */
+            btn.setOnDragDetected(ev -> {
+                Dragboard db = btn.startDragAndDrop(TransferMode.COPY);
+                ClipboardContent cc = new ClipboardContent();
+                cc.putString(path);              // кладём идентификатор
+                db.setContent(cc);
+
+                // красивый «превью-призрак»
+                SnapshotParameters sp = new SnapshotParameters();
+                sp.setFill(Color.TRANSPARENT);
+                db.setDragView(iv.snapshot(sp, null));
+                ev.consume();
             });
 
+            /* прежний клик-выбор (оставляем) */
+            btn.setOnAction(e -> {
+                System.out.println("Gewählt: " + path);
+                popup.hide();
+            });
             box.getChildren().add(btn);
         }
-
         popup.getContent().add(box);
         return popup;
     }

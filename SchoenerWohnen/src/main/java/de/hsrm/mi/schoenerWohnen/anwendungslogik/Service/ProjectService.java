@@ -1,7 +1,6 @@
 package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,13 +81,8 @@ public class ProjectService {
     public List<RuleViolation> validate() {
         return (currentProject != null) ? ruleEngine.validate(currentProject) : List.of();
     }
-    public void execute(Command command) {
-        if (cmdMgr != null) {
-            cmdMgr.execute(command);
-        } else {
-            System.err.println("CommandManager=null");
-        }
-    }
+    
+
 
 
     public List<RuleViolation> validateNewRoom(Room room) {
@@ -112,7 +106,7 @@ public class ProjectService {
     }
 
     public void commitWall(Wall wall) {
-        if (currentProject != null) currentProject.getWalls().add(wall);
+        if (currentProject != null) currentProject.addWall(wall);
     }
 
     public List<RuleViolation> removeRoom(Room r) {
@@ -120,7 +114,7 @@ public class ProjectService {
     }
 
     public List<RuleViolation> removeWall(Wall w) {
-        return safelyExecute(() -> currentProject.getWalls().remove(w));
+        return safelyExecute(() -> currentProject.removeWall(w));
     }
 
     private List<RuleViolation> safelyExecute(Runnable action) {
@@ -129,22 +123,6 @@ public class ProjectService {
         return ruleEngine.validate(currentProject);
     }
 
-    public void roomMoved(Room moved) {
-        // Keine automatische Wandverknüpfung mehr
-    }
-
-    public void roomResized(Room room) {
-        if (currentProject == null) return;
-
-        for (Wall wall : new ArrayList<>(room.getWalls())) {
-            if (isShared(wall)) {
-                Wall clone = wall.clone();
-                replaceWallInRoom(room, wall, clone);
-                currentProject.getWalls().add(clone);
-                removeWallIfUnused(wall);
-            }
-        }
-    }
 
     private void replaceWallInRoom(Room room, Wall oldWall, Wall newWall) {
         List<Wall> walls = room.getWalls();
@@ -170,5 +148,9 @@ public class ProjectService {
 
     public void redo() {
         if (cmdMgr != null) cmdMgr.redo();
+    }
+    
+    public void execute(Command command) {
+        cmdMgr.executeCommand(command);
     }
 }

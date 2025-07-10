@@ -5,19 +5,13 @@ import java.util.Deque;
 import java.util.Objects;
 
 
-/**
- * Manages execution of commands and supports undo/redo functionality.
- */
+
 public class CommandManager {
     private Deque<Command> undoStack;
     private Deque<Command> redoStack;
     private final int maxHistorySize;
 
-    /**
-     * Creates a CommandManager with a given history size limit.
-     *
-     * @param maxHistorySize maximum number of commands to keep in undo/redo history
-     */
+
     public CommandManager(int maxHistorySize) {
         this.maxHistorySize = Math.max(1, maxHistorySize);
         this.undoStack = new ArrayDeque<>(this.maxHistorySize);
@@ -33,15 +27,7 @@ public class CommandManager {
         redoStack.clear();
     }
 
-    /**
-     * Default constructor with a history limit of 100 commands.
-     */
-    /**
-     * Executes the given command, adds it to the undo history, and clears the redo history.
-     *
-     * @param command Command to execute
-     * @throws NullPointerException if command is null
-     */
+
     public synchronized void executeCommand(Command command) {
         Objects.requireNonNull(command, "Command cannot be null");
         try {
@@ -55,11 +41,7 @@ public class CommandManager {
         }
     }
 
-    /**
-     * Undoes the most recently executed command.
-     *
-     * @return true if a command was undone, false if there was nothing to undo
-     */
+
     public synchronized boolean undo() {
         if (undoStack.isEmpty()) {
             System.out.println("Nothing to undo");
@@ -73,7 +55,6 @@ public class CommandManager {
             return true;
         } catch (Exception e) {
             System.out.println(String.format("Error undoing command %s: %s", command.getClass().getSimpleName(), e.getMessage(), e));
-            // If undo fails, we do not re-add to redoStack
             return false;
         }
     }
@@ -90,9 +71,7 @@ public class CommandManager {
         }
     }
 
-    /**
-     * Clears both undo and redo histories.
-     */
+
     public synchronized void clearHistory() {
         undoStack.clear();
         redoStack.clear();
@@ -101,7 +80,6 @@ public class CommandManager {
 
     private void pushToUndo(Command command) {
         if (undoStack.size() >= maxHistorySize) {
-            // Remove the oldest command to maintain size limit
             undoStack.removeLast();
         }
         undoStack.push(command);
@@ -109,22 +87,16 @@ public class CommandManager {
 
     private void pushToRedo(Command command) {
         if (redoStack.size() >= maxHistorySize) {
-            // Remove the oldest command to maintain size limit
             redoStack.removeLast();
         }
         redoStack.push(command);
     }
 
-    /**
-     * Returns number of commands currently in undo history.
-     */
+
     public synchronized int getUndoCount() {
         return undoStack.size();
     }
 
-    /**
-     * Returns number of commands currently in redo history.
-     */
     public synchronized int getRedoCount() {
         return redoStack.size();
     }

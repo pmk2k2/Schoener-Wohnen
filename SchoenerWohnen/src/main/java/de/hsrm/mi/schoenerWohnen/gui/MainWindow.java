@@ -35,7 +35,6 @@ public class MainWindow extends Application {
         menuOverlay = new MenuOverlay(menuController);
         menuOverlay.setCanvasPane(canvasPane);
 
-        // CanvasController verwaltet alle Tool-Funktionen
         canvasController = new CanvasController(canvasPane, mainController);
 
         ToolBarController toolBarController = new ToolBarController(

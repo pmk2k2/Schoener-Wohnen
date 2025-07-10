@@ -5,9 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Beschreibt eine Regelverletzung mit beliebigen beteiligten Objekten.
- */
+
 public class RuleViolation {
 
     private final String message;
@@ -26,9 +24,7 @@ public class RuleViolation {
         return Collections.unmodifiableList(involvedObjects);
     }
 
-    /**
-     * Gibt nur die Objekte eines bestimmten Typs zurück (z. B. nur Rooms).
-     */
+
     public <T> List<T> getObjectsOfType(Class<T> clazz) {
         return involvedObjects.stream()
                 .filter(clazz::isInstance)

@@ -28,14 +28,12 @@ public class FileProjectRepository implements ProjectRepository {
 
     public FileProjectRepository() {
         this.gson = new GsonBuilder()
-            // serialize Path as JSON string
             .registerTypeAdapter(Path.class, new JsonSerializer<Path>() {
                 @Override
                 public JsonElement serialize(Path src, java.lang.reflect.Type typeOfSrc, JsonSerializationContext context) {
                     return new JsonPrimitive(src.toString());
                 }
             })
-            // deserialize JSON string back into a Path
             .registerTypeAdapter(Path.class, new JsonDeserializer<Path>() {
                 @Override
                 public Path deserialize(JsonElement json, java.lang.reflect.Type typeOfT, JsonDeserializationContext context)
