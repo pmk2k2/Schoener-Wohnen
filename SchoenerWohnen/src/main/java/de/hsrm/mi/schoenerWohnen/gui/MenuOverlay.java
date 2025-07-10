@@ -13,6 +13,7 @@ public class MenuOverlay extends Pane {
     private CanvasPane canvasPane;
 
     public MenuOverlay(MenuController controller) {
+        this.getStyleClass().add("menu-overlay");
         this.controller = controller;
 
         Button fileButton = new Button(" File ");
