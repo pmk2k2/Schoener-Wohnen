@@ -23,6 +23,7 @@ public class ProjectService {
     public ProjectService() {
         this.repo = new FileProjectRepository();
         this.ruleEngine = new RuleEngine();
+        this.cmdMgr = new CommandManager(20);
     }
 
     public void setCommandManager(CommandManager manager) {
@@ -36,6 +37,8 @@ public class ProjectService {
     public void createNewProject(String name) {
         currentProject = new Project(name);
         if (cmdMgr != null) cmdMgr.clearAll();
+        this.currentProject = new Project(name);
+        this.cmdMgr = new CommandManager(20);
     }
 
     public Project getCurrentProject() {
@@ -43,8 +46,31 @@ public class ProjectService {
     }
 
     public void save() {
+        if (currentProject != null) {
+            Path path = currentProject.getFilePath();
+
+            if (path == null) {
+                path = Path.of("saves", currentProject.getName() + ".json");
+                currentProject.setFilePath(path);
+            }
+
+            repo.save(currentProject, path);
+            System.out.println("Projekt gespeichert: " + path.toAbsolutePath());
+        } else {
+            System.out.println("currentProject=0");
+        }
+    }
+
+    public void saveToPath(Path path) {
+        if (currentProject != null) {
+            currentProject.setFilePath(path);
+            repo.save(currentProject, path);
+            System.out.println("Projekt gespeichert unter: " + path.toAbsolutePath());
+        } else {
+            System.out.println("currentProject=0");
+        }
         if (currentProject == null) return;
-        Path path = Path.of("saves", currentProject.getName() + ".json");
+        path = Path.of("saves", currentProject.getName() + ".json");
         repo.save(currentProject, path);
     }
 
@@ -56,6 +82,14 @@ public class ProjectService {
     public List<RuleViolation> validate() {
         return (currentProject != null) ? ruleEngine.validate(currentProject) : List.of();
     }
+    public void execute(Command command) {
+        if (cmdMgr != null) {
+            cmdMgr.execute(command);
+        } else {
+            System.err.println("CommandManager=null");
+        }
+    }
+
 
     public List<RuleViolation> validateNewRoom(Room room) {
         return simulateAddThenValidate(() -> currentProject.getRooms().add(room), () -> currentProject.getRooms().remove(room));

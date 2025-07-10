@@ -10,6 +10,7 @@ import javafx.scene.layout.Pane;
 
 public class MenuOverlay extends Pane {
     private final MenuController controller;
+    private CanvasPane canvasPane;
 
     public MenuOverlay(MenuController controller) {
         this.controller = controller;
@@ -21,10 +22,16 @@ public class MenuOverlay extends Pane {
         MenuItem saveButton = new MenuItem("Save");
         MenuItem exportButton = new MenuItem("Export");
 
-        newButton.setOnAction(e -> controller.onNewProject());
+        newButton.setOnAction(e -> controller.newProject());
         openButton.setOnAction(e -> controller.onOpen());
         saveButton.setOnAction(e -> controller.onSave());
-        // export
+        exportButton.setOnAction(e -> {
+            if (canvasPane != null) {
+                controller.onExport(canvasPane);
+            } else {
+                System.err.println("canvasPane is null");
+            }
+        });
 
         ContextMenu fileContextMenu = new ContextMenu(newButton, openButton, saveButton, exportButton);
         fileButton.setOnAction(e -> {
@@ -45,6 +52,10 @@ public class MenuOverlay extends Pane {
 
         getChildren().add(buttons);
 
+    }
+
+    public void setCanvasPane(CanvasPane canvasPane) {
+        this.canvasPane = canvasPane;
     }
 
 }

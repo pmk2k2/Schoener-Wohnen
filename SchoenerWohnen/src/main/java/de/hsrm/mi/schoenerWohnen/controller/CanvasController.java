@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
@@ -22,7 +24,7 @@ public class CanvasController {
 
     public enum ToolType { NONE, SELECT, DELETE, WALL, ROOM, FLOOR }
 
-    private final CanvasPane canvas;
+    private CanvasPane canvas;
     private final MainController mainController;
     private ToolType currentTool = ToolType.NONE;
     private Node selectedNode;
@@ -236,6 +238,36 @@ public class CanvasController {
         alert.setContentText(msg);
         alert.showAndWait();
     }
+    
+    public void setCanvasPane(CanvasPane canvas) {
+        this.canvas = canvas;
+    }
+
+    public void setProject(Project currentProject) {
+        // 1) Altes löschen: sowohl grafische Nodes als auch Model-Mapping
+        canvas.getChildren().clear();
+        canvas.clearModelMap();
+
+        // 2) Alle Räume neu rendern
+        for (Room raum : currentProject.getRooms()) {
+            RoomNode roomNode = new RoomNode(raum, mainController);
+            makeSelectable(roomNode);
+            canvas.getChildren().add(roomNode);
+            canvas.registerNode(roomNode, raum);
+
+            // Wände innerhalb des Raums
+            for (WallNode wallNode : roomNode.getWallNodes()) {
+                canvas.registerNode(wallNode, wallNode.getWall());
+            }
+        }
+
+        // 3) (Optional) Böden rendern, z.B.:
+        for (Floor floor : currentProject.getFloors()) {
+            // analog: FloorNode floorNode = new FloorNode(floor);
+            // makeSelectable, add, register...
+        }
+    }
+
 
 
 

@@ -13,7 +13,8 @@ public class Project {
     private final List<Room> rooms;
     private final List<Wall> walls;
 
-    private Path filePath;
+
+    private transient  Path filePath;
 
     public Project(String name) {
         this.id = System.currentTimeMillis();

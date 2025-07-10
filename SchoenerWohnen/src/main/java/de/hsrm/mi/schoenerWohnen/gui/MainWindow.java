@@ -33,6 +33,7 @@ public class MainWindow extends Application {
         toolBarPane = new ToolBarPane();
         furnitureObjectPane = new FurnitureObjectPane();
         menuOverlay = new MenuOverlay(menuController);
+        menuOverlay.setCanvasPane(canvasPane);
 
         // CanvasController verwaltet alle Tool-Funktionen
         canvasController = new CanvasController(canvasPane, mainController);
@@ -43,6 +44,8 @@ public class MainWindow extends Application {
             null, 
            this::toggleFurniturePane
         );
+
+        mainController.setCanvasController(canvasController);
 
 
         root = new BorderPane();

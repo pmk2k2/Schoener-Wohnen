@@ -46,6 +46,7 @@ public class StartWindow extends Application {
                 MainWindow mw = new MainWindow(mainController);
                 try {
                     mw.start(new Stage());
+                    mainController.refreshView();
                     primaryStage.close();
                 } catch (Exception ex) {
                     ex.printStackTrace();

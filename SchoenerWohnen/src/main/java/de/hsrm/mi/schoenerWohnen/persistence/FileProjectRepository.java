@@ -1,32 +1,57 @@
 package de.hsrm.mi.schoenerWohnen.persistence;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
-
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Optional;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 
 public class FileProjectRepository implements ProjectRepository {
 
     private final Gson gson;
 
     public FileProjectRepository() {
-        gson = new GsonBuilder()
-                .setPrettyPrinting()
-                .create();
+        this.gson = new GsonBuilder()
+            // serialize Path as JSON string
+            .registerTypeAdapter(Path.class, new JsonSerializer<Path>() {
+                @Override
+                public JsonElement serialize(Path src, java.lang.reflect.Type typeOfSrc, JsonSerializationContext context) {
+                    return new JsonPrimitive(src.toString());
+                }
+            })
+            // deserialize JSON string back into a Path
+            .registerTypeAdapter(Path.class, new JsonDeserializer<Path>() {
+                @Override
+                public Path deserialize(JsonElement json, java.lang.reflect.Type typeOfT, JsonDeserializationContext context)
+                        throws JsonParseException {
+                    return Paths.get(json.getAsString());
+                }
+            })
+            .setPrettyPrinting()
+            .create();
     }
 
     @Override
     public void save(Project project, Path path) {
         try {
             Files.createDirectories(path.getParent());
-            try (FileWriter writer = new FileWriter(path.toFile())) {
+            try (Writer writer = new FileWriter(path.toFile())) {
                 gson.toJson(project, writer);
                 System.out.println("Projekt gespeichert unter: " + path.toAbsolutePath());
             }
@@ -38,7 +63,7 @@ public class FileProjectRepository implements ProjectRepository {
 
     @Override
     public Optional<Project> load(Path path) {
-        try (FileReader reader = new FileReader(path.toFile())) {
+        try (Reader reader = new FileReader(path.toFile())) {
             Project project = gson.fromJson(reader, Project.class);
             System.out.println("Projekt geladen: " + project.getName());
             return Optional.of(project);

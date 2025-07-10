@@ -29,4 +29,8 @@ public class CanvasPane extends Pane {
         getChildren().remove(node);
         modelMap.remove(node);
     }
+
+    public void clearModelMap() {
+        modelMap.clear();
+    }
 }
