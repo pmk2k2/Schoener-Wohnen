@@ -81,6 +81,8 @@ public class MenuController {
         var file = chooser.showOpenDialog(ownerStage);
         if (file != null) {
             mainController.loadProject(file.getAbsolutePath());
+            mainController.refreshView();
+
         }
     }
 

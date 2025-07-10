@@ -26,9 +26,10 @@ public class StartWindow extends Application {
         btnNewProject.setOnAction(e -> {
             mainController.createNewProject("New Project");
 
-            MainWindow mw = new MainWindow(mainController);  // Übergabe!
+            MainWindow mw = new MainWindow(mainController); 
             try {
                 mw.start(new Stage());
+                mainController.refreshView();
                 primaryStage.close();
             } catch (Exception ex) {
                 ex.printStackTrace();
