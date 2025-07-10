@@ -77,14 +77,34 @@ public class CanvasController {
 
 
     private void handleNodeClick(Node node) {
+
         Node p = node;
+        
+        if (!(node instanceof RoomNode)) {
+            p = node;
+            while (p != null && p != canvas && !(p instanceof RoomNode)) {
+                p = p.getParent();
+            }
+            if (p instanceof RoomNode) {
+                node = p;
+            } else if (!(node instanceof WallNode)) {
+                p = node;
+                while (p != null && p != canvas) {
+                        if (p instanceof WallNode) {
+                            node = p;      
+                            break;
+                        }
+                        p = p.getParent();
+                    }
+            } 
+        }
+
+        /*Node p2 = node;
         while (p != null && p != canvas &&
-              !(p instanceof RoomNode) &&
-              !(p instanceof WallNode) &&
               !(p instanceof FurnitureNode)) {
             p = p.getParent();
         }
-        if (p == null || p == canvas) return;
+        if (p == null || p == canvas) return;*/
 
         switch (currentTool) {
             case DELETE -> deleteNodeWithValidation(p);
