@@ -3,11 +3,16 @@ package de.hsrm.mi.schoenerWohnen.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddRoomCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddWallCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveWallCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 import javafx.scene.control.Alert;
 
@@ -39,25 +44,22 @@ public class MainController {
     }
 
     public void commitRoom(Room room) {
-        projectService.commitRoom(room);
+        execute(new AddRoomCommand(projectService, room));
     }
 
-    public List<RuleViolation> removeRoom(Room room) {
-        return projectService.removeRoom(room);
-
+    public void removeRoom(Room room) {
+        execute(new RemoveRoomCommand(projectService, room));
     }
 
     public void undo() {
         projectService.getCommandManager().undo();
+        refreshView();
+        
     }
-
     public void redo() {
         projectService.getCommandManager().redo();
+        refreshView();
     }
-
-    public void roomMoved(Room room)   { projectService.roomMoved(room); }
-
-    public void roomResized(Room room) { projectService.roomResized(room); }
 
 
     public List<RuleViolation> validateWall(Wall wall) {
@@ -66,17 +68,26 @@ public class MainController {
 
 
     public void commitWall(Wall wall) {
-        projectService.commitWall(wall);
+        execute(new AddWallCommand(projectService, wall));
     }
 
 
-    public List<RuleViolation> removeWall(Wall wall) {
-        return projectService.removeWall(wall);
+    public void removeWall(Wall wall) {
+        execute(new RemoveWallCommand(projectService, wall));
     }
+
+
+    public void commitFurniture(PlanObject furn) {
+        projectService.getCurrentProject().getPlanObjects().add(furn);
+    }
+    public void removeFurniture(PlanObject furn) {
+        projectService.getCurrentProject().getPlanObjects().remove(furn);
+    }
+
+
     public void execute(Command command) {
         projectService.execute(command);
     }
-
 
 
 

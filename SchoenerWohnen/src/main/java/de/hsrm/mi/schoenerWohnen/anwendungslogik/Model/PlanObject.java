@@ -31,14 +31,12 @@ public abstract class PlanObject implements Cloneable{
     public PlanObject clone() {
         try {
             PlanObject cloned = (PlanObject) super.clone();
-            // Глубокое копирование позиции
             cloned.position = new Coordinate(
                 this.position.getX(),
                 this.position.getY()
             );
             return cloned;
         } catch (CloneNotSupportedException e) {
-            // Это не может произойти, т.к. мы реализуем Cloneable
             throw new AssertionError("Clone not supported", e);
         }
     }

@@ -8,7 +8,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 
 public class NoWallOverlapRule implements Rule {
 
-    private static final double TOLERANCE = 1.0;
+    private static final double TOLERANCE = 2.0;
 
     @Override
     public List<RuleViolation> validate(Project project) {
@@ -39,13 +39,12 @@ public class NoWallOverlapRule implements Rule {
         return linesIntersect(x1, y1, x2, y2, x3, y3, x4, y4);
     }
 
-    // JavaFX-like Line2D.intersects implementation with tolerance
     private boolean linesIntersect(double x1, double y1, double x2, double y2,
                                    double x3, double y3, double x4, double y4) {
 
         double denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
 
-        if (Math.abs(denom) < TOLERANCE) return false; // parallel or coincident
+        if (Math.abs(denom) < TOLERANCE) return false; 
 
         double ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
         double ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;

@@ -3,11 +3,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * 2-D-Punkt. Erweitert um record-artige Getter (x(), y()) und
- * eine translate-Hilfsmethode, damit die neu implementierte
- * Raum-Logik unverändert kompiliert.
- */
+
 public class Coordinate {
     private int x;
     private int y;
@@ -17,15 +13,12 @@ public class Coordinate {
         this.y = y;
     }
 
-    /* ---------- klassische Getter ----------------------------- */
     public int getX() { return x; }
     public int getY() { return y; }
 
-    /* ---------- Setter & Helfer ------------------------------- */
     public void setX(int x) { this.x = x; }
     public void setY(int y) { this.y = y; }
 
-    /** Verschiebt die Koordinate um (dx, dy). */
     public void translate(int dx, int dy) {
         this.x += dx;
         this.y += dy;
@@ -40,7 +33,6 @@ public class Coordinate {
         return (int) Math.hypot(dx, dy);
     }
 
-    /* ---------- equals / hashCode / toString ------------------ */
     @Override public int hashCode() { return Objects.hash(x, y); }
 
     @Override

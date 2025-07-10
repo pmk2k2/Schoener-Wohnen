@@ -29,7 +29,7 @@ public class NoRoomOverlapRule implements Rule {
     }
 
     private boolean overlaps(Room r1, Room r2) {
-        final double tolerance = 0.5;
+        final double tolerance = 2;
 
         return r1.getLeft()   < r2.getRight()  - tolerance &&
            r1.getRight()  > r2.getLeft()   + tolerance &&

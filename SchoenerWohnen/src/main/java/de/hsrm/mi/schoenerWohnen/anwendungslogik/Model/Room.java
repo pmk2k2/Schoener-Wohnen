@@ -10,6 +10,7 @@ public class Room {
     private final Coordinate origin;
     private double width, height;
     private final List<Wall> walls = new ArrayList<>(4);
+    double oldLeft, oldTop, oldRight, oldBottom;
 
     public Room(Coordinate origin, double width, double height) {
         this.origin = origin;
@@ -30,14 +31,6 @@ public class Room {
         walls.add(new Wall(right, y, right, bottom)); // Rechts
         walls.add(new Wall(right, bottom, x, bottom)); // Unten
         walls.add(new Wall(x, bottom, x, y));      // Links
-    }
-
-    public void update(double x, double y, double width, double height) {
-        origin.setX((int)x);
-        origin.setY((int)y);
-        this.width = width;
-        this.height = height;
-        rebuildWalls();
     }
 
 
@@ -61,6 +54,7 @@ public class Room {
     }
 
     public void resize(Double newLeft, Double newTop, Double newRight, Double newBottom) {
+        
         double left = pick(newLeft, origin.getX());
         double top = pick(newTop, origin.getY());
         double right = pick(newRight, origin.getX() + width);
@@ -74,10 +68,10 @@ public class Room {
         width = right - left;
         height = bottom - top;
 
-        walls.get(0).update(left, top, right, top);         // N
-        walls.get(1).update(right, top, right, bottom);     // E
-        walls.get(2).update(right, bottom, left, bottom);   // S
-        walls.get(3).update(left, bottom, left, top);       // W
+        walls.get(0).update(left, top, right, top);         
+        walls.get(1).update(right, top, right, bottom);     
+        walls.get(2).update(right, bottom, left, bottom);   
+        walls.get(3).update(left, bottom, left, top);      
     }
 
     private static double pick(Double candidate, double fallback) {
@@ -99,6 +93,28 @@ public class Room {
     public double getBottom() {
         return origin.getY() + height;
     }
+
+
+
+
+    public double getOldLeft() {
+        return oldLeft;
+    }
+
+    public double getOldTop() {
+        return oldTop;
+    }
+
+    public double getOldRight() {
+        return oldRight;
+    }
+
+    public double getOldBottom() {
+        return oldBottom;
+    }
+
+
+
 
     public double getWidth() {
         return width;

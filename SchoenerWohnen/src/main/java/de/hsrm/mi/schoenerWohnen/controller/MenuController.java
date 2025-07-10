@@ -87,11 +87,11 @@ public class MenuController {
     }
 
     public void onUndo() {
-        //mainController.undo();
+        mainController.undo();
     }
 
     public void onRedo() {
-        //mainController.redo();
+        mainController.redo();
     }
 
     public void onExport(CanvasPane canvas) {
