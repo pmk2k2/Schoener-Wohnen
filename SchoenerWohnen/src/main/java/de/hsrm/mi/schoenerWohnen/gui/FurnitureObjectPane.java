@@ -12,17 +12,18 @@ import javafx.stage.Popup;
 public class FurnitureObjectPane extends Pane {
 
     public FurnitureObjectPane() {
+        this.getStyleClass().add("pane-style");
         Button chairButton = new Button("⑁");
         chairButton.setStyle("-fx-font-size: 24px;");
-        chairButton.setPrefSize(80, 80); 
+        chairButton.setPrefSize(80, 80);
 
         Button couchButton = new Button("🛋");
         couchButton.setStyle("-fx-font-size: 24px;");
-        couchButton.setPrefSize(80, 80); 
+        couchButton.setPrefSize(80, 80);
 
         Button bedButton = new Button("🛏");
         bedButton.setStyle("-fx-font-size: 24px;");
-        bedButton.setPrefSize(80, 80); 
+        bedButton.setPrefSize(80, 80);
 
         VBox furnitureBox = new VBox(15, chairButton, couchButton, bedButton);
         furnitureBox.setPadding(new Insets(20));
