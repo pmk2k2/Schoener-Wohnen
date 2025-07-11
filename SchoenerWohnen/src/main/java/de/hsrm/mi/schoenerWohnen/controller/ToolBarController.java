@@ -12,29 +12,30 @@ public class ToolBarController {
     private final Runnable toggleFurniturePane;
     private final Consumer<ToolType> currentToolSetter;
     private final Runnable onDeleteSelected;
+    private final CanvasController canvasController;
 
     public ToolBarController(
             ToolBarPane view,
             Consumer<ToolType> currentToolSetter,
             Runnable onDeleteSelected,
-            Runnable toggleFurniturePane) {
+            Runnable toggleFurniturePane,
+            CanvasController canvasController) {
         this.view = view;
         this.currentToolSetter = currentToolSetter;
         this.onDeleteSelected = onDeleteSelected;
         this.toggleFurniturePane = toggleFurniturePane;
+        this.canvasController = canvasController;
 
         initListeners();
+        updateFloorNavigationButtons(); // initialize button states
     }
 
     private void initListeners() {
         view.selectButton.setOnAction(e -> currentToolSetter.accept(ToolType.SELECT));
-
         view.deleteButton.setOnAction(e -> currentToolSetter.accept(ToolType.DELETE));
-
         view.handButton.setOnAction(e -> currentToolSetter.accept(ToolType.HAND));
 
         view.grundrissDropButton.setOnAction(e -> view.grundrissMenu.show(view.grundrissDropButton, Side.BOTTOM, 0, 0));
-
         view.wallDropdownButton.setOnAction(e -> view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0));
 
         view.wallButton.setOnAction(e -> {
@@ -49,7 +50,9 @@ public class ToolBarController {
 
         view.etageButton.setOnAction(e -> {
             view.grundrissDropButton.setText("⌂ >");
-            currentToolSetter.accept(ToolType.FLOOR);
+            currentToolSetter.accept(ToolType.NONE);
+            canvasController.addAndShowNewFloor();
+            updateFloorNavigationButtons();
         });
 
         view.doorButton.setOnAction(e -> view.wallDropdownButton.setText("🚪 >"));
@@ -57,5 +60,26 @@ public class ToolBarController {
         view.socketButton.setOnAction(e -> view.wallDropdownButton.setText("🔌 >"));
 
         view.furnitureButton.setOnAction(e -> toggleFurniturePane.run());
+
+        view.prevFloorButton.setOnAction(e -> {
+            int current = canvasController.getCurrentFloorIndex();
+            canvasController.showFloor(current - 1);
+            updateFloorNavigationButtons();
+        });
+
+        view.nextFloorButton.setOnAction(e -> {
+            int current = canvasController.getCurrentFloorIndex();
+            canvasController.showFloor(current + 1);
+            updateFloorNavigationButtons();
+        });
     }
+
+    public void updateFloorNavigationButtons() {
+        int total = canvasController.getMainController().getCurrentProject().getFloors().size();
+        int index = canvasController.getCurrentFloorIndex();
+
+        view.setPrevFloorButtonEnabled(index > 0);
+        view.setNextFloorButtonEnabled(index < total - 1);
+    }
+
 }
