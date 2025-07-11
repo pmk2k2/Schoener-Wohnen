@@ -21,9 +21,8 @@ public class MainWindow extends Application {
     private CanvasController canvasController;
     MainController mainController;
 
-
     public MainWindow(MainController mainController) {
-       this.mainController = mainController;
+        this.mainController = mainController;
     }
 
     @Override
@@ -38,14 +37,12 @@ public class MainWindow extends Application {
         canvasController = new CanvasController(canvasPane, mainController);
 
         ToolBarController toolBarController = new ToolBarController(
-            toolBarPane,
-            canvasController::setTool,
-            null, 
-           this::toggleFurniturePane
-        );
+                toolBarPane,
+                canvasController::setTool,
+                null,
+                this::toggleFurniturePane);
 
         mainController.setCanvasController(canvasController);
-
 
         root = new BorderPane();
         VBox topArea = new VBox(menuOverlay);
@@ -54,6 +51,7 @@ public class MainWindow extends Application {
         root.setCenter(canvasPane);
 
         Scene scene = new Scene(root, 1200, 800);
+        scene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());
         primaryStage.setScene(scene);
         primaryStage.setTitle("Schöner Wohnen");
         primaryStage.show();

@@ -1,0 +1,67 @@
+
+.pane-style {
+    -fx-background-color: #076171;
+    
+}
+
+/* start window */
+.start-button {
+    -fx-background-color: #076171;
+     -fx-pref-width: 160px;
+    -fx-pref-height: 40px;
+    -fx-border-radius: 10px;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;     /* размер текста */
+    -fx-font-weight: bold; 
+}
+
+
+/* menu-overlay*/
+.menu-overlay {
+    -fx-background-color: #076171;
+    -fx-padding: 12px; 
+}
+
+.menu-overlay .button {
+   -fx-background-color: transparent; 
+    -fx-border-color: transparent; 
+        -fx-text-fill: white;  
+            -fx-font-size: 16px;  
+    -fx-font-weight: bold; 
+}
+
+
+
+.furniture-box {
+    -fx-padding: 20;
+    -fx-alignment: center;
+    -fx-pref-width: 200;
+}
+
+.furniture-button {
+    -fx-background-color: transparent;
+    -fx-padding: 5;
+    -fx-pref-width: 80;
+    -fx-pref-height: 80;
+}
+
+.furniture-icon {
+    -fx-fit-width: 32;
+    -fx-fit-height: 32;
+}
+
+.popup-box {
+    -fx-background-color: white;
+    -fx-padding: 10;
+    -fx-border-color: black;
+}
+
+.popup-image-button {
+    -fx-background-color: transparent;
+    -fx-padding: 5;
+}
+
+.popup-image {
+    -fx-fit-width: 80;
+    -fx-fit-height: 80;
+}

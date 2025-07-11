@@ -29,6 +29,7 @@ public class ToolBarPane extends Pane {
     public final ContextMenu wallMenu = new ContextMenu(doorButton, windowButton, socketButton);
 
     public ToolBarPane() {
+        this.getStyleClass().add("pane-style");
         Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/select.png"));
         ImageView iconZeigerView = new ImageView(iconZeiger);
         iconZeigerView.setFitWidth(24);

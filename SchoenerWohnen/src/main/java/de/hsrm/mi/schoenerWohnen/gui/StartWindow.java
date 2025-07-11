@@ -21,12 +21,14 @@ public class StartWindow extends Application {
         root.setAlignment(Pos.CENTER);
 
         Button btnNewProject = new Button("Neues Projekt");
+        btnNewProject.getStyleClass().add("start-button");
         Button btnOpen = new Button("Open");
+        btnOpen.getStyleClass().add("start-button");
 
         btnNewProject.setOnAction(e -> {
             mainController.createNewProject("New Project");
 
-            MainWindow mw = new MainWindow(mainController); 
+            MainWindow mw = new MainWindow(mainController);
             try {
                 mw.start(new Stage());
                 mainController.refreshView();
@@ -57,7 +59,8 @@ public class StartWindow extends Application {
 
         root.getChildren().addAll(btnNewProject, btnOpen);
 
-        Scene scene = new Scene(root, 400, 200);
+        Scene scene = new Scene(root, 1200, 800);
+        scene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());
         primaryStage.setScene(scene);
         primaryStage.setTitle("Projekt Start");
         primaryStage.show();
