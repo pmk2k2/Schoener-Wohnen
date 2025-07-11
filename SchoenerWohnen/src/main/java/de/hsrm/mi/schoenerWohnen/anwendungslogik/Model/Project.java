@@ -109,4 +109,25 @@ public class Project {
     public double calculateArea() {
         return 0; 
     }
+
+    public List<FurnitureObject> getFurnitureObjects() {
+        List<FurnitureObject> result = new ArrayList<>();
+        for (PlanObject obj : planObjects) {
+            if (obj instanceof FurnitureObject) {
+                result.add((FurnitureObject) obj);
+            }
+        }
+        return result;
+    }
+    
+    public List<WallObject> getWallObjects() {
+        List<WallObject> result = new ArrayList<>();
+        for (PlanObject obj : planObjects) {
+            if (obj instanceof WallObject) {
+                result.add((WallObject) obj);
+            }
+        }
+        return result;
+    }
+    
 }
