@@ -350,38 +350,41 @@ public class CanvasController {
     private void deleteNodeWithValidation(Node node) {
         Object model = canvas.getModelMap().get(node);
 
+        Project project = mainController.getCurrentProject();
+
+        // Remove model from project
         if (model instanceof FurnitureObject fo) {
-            mainController.getCurrentProject()
-                    .getPlanObjects()
-                    .remove(fo);
-            canvas.deleteNode(node);
-            return;
-        }
-
-        List<RuleViolation> violations = null;
-        if (model instanceof Room room) {
-            violations = mainController.validateRoom(room);
+            project.getPlanObjects().remove(fo);
+        } else if (model instanceof Room room) {
+            project.removeRoom(room);
         } else if (model instanceof Wall wall) {
-            violations = mainController.validateWall(wall);
+            project.removeWall(wall);
+        } else {
+            return;
         }
 
-        if (violations == null)
-            return;
-        if (violations.isEmpty()) {
-            canvas.deleteNode(node);
+        // Re-validate project after deletion
+        List<RuleViolation> violations = mainController.validateProject();
+
+        if (!violations.isEmpty()) {
+            // Re-add if deletion breaks rules
+            if (model instanceof FurnitureObject fo) {
+                project.getPlanObjects().add(fo);
+            } else if (model instanceof Room room) {
+                project.addRoom(room);
+            } else if (model instanceof Wall wall) {
+                project.addWall(wall);
+            }
+            mainController.showViolations(violations);
         } else {
-            showViolations(violations);
+            canvas.deleteNode(node);
         }
     }
 
     private boolean validateAndShow(Object model) {
-        List<RuleViolation> violations = (model instanceof Room room)
-                ? mainController.validateRoom(room)
-                : (model instanceof Wall wall)
-                        ? mainController.validateWall(wall)
-                        : List.of();
+        List<RuleViolation> violations = mainController.validateProject();
         if (!violations.isEmpty()) {
-            showViolations(violations);
+            mainController.showViolations(violations);
             return false;
         }
         return true;

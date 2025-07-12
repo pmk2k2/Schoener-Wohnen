@@ -157,4 +157,5 @@ public class FurnitureNode extends Pane {
     public FurnitureObject getModel() {
         return model;
     }
+
 }
