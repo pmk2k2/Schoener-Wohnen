@@ -30,14 +30,14 @@ public class ToolBarPane extends Pane {
 
     public ToolBarPane() {
         this.getStyleClass().add("pane-style");
-        Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/select.png"));
+        Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/Cursor.png"));
         ImageView iconZeigerView = new ImageView(iconZeiger);
         iconZeigerView.setFitWidth(24);
         iconZeigerView.setFitHeight(24);
         selectButton.setGraphic(iconZeigerView);
         selectButton.setPrefSize(80, 60);
 
-        Image iconDrag = new Image(getClass().getResourceAsStream("/img/icons/drag.png"));
+        Image iconDrag = new Image(getClass().getResourceAsStream("/img/icons/Hand.png"));
         ImageView iconDragView = new ImageView(iconDrag);
         iconDragView.setFitWidth(24);
         iconDragView.setFitHeight(24);
