@@ -69,6 +69,15 @@ public class CanvasController {
 
     }
 
+    protected boolean isInsideRoomNode(Node node) {
+        while (node != null && node != canvas) {
+            if (node instanceof RoomNode)
+                return true;
+            node = node.getParent();
+        }
+        return false;
+    }
+
     public void setTool(ToolType tool) {
         this.currentTool = tool;
 
@@ -352,7 +361,6 @@ public class CanvasController {
 
         Project project = mainController.getCurrentProject();
 
-        // Remove model from project
         if (model instanceof FurnitureObject fo) {
             project.getPlanObjects().remove(fo);
         } else if (model instanceof Room room) {
@@ -363,11 +371,11 @@ public class CanvasController {
             return;
         }
 
-        // Re-validate project after deletion
-        List<RuleViolation> violations = mainController.validateProject();
+        List<RuleViolation> violations = mainController.validateProject().stream()
+                .filter(v -> v.involves(model))
+                .collect(Collectors.toList());
 
         if (!violations.isEmpty()) {
-            // Re-add if deletion breaks rules
             if (model instanceof FurnitureObject fo) {
                 project.getPlanObjects().add(fo);
             } else if (model instanceof Room room) {
@@ -375,6 +383,7 @@ public class CanvasController {
             } else if (model instanceof Wall wall) {
                 project.addWall(wall);
             }
+
             mainController.showViolations(violations);
         } else {
             canvas.deleteNode(node);
@@ -382,21 +391,16 @@ public class CanvasController {
     }
 
     private boolean validateAndShow(Object model) {
-        List<RuleViolation> violations = mainController.validateProject();
-        if (!violations.isEmpty()) {
-            mainController.showViolations(violations);
+        List<RuleViolation> allViolations = mainController.validateProject();
+        List<RuleViolation> relevantViolations = allViolations.stream()
+                .filter(v -> v.involves(model))
+                .collect(Collectors.toList());
+
+        if (!relevantViolations.isEmpty()) {
+            mainController.showViolations(relevantViolations);
             return false;
         }
         return true;
-    }
-
-    private boolean isInsideRoomNode(Node node) {
-        while (node != null && node != canvas) {
-            if (node instanceof RoomNode)
-                return true;
-            node = node.getParent();
-        }
-        return false;
     }
 
     private void showViolations(List<RuleViolation> violations) {
