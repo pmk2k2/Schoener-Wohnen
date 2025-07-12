@@ -98,7 +98,7 @@ public class CanvasController {
                     }
             } 
         }
-
+        
         /*Node p2 = node;
         while (p != null && p != canvas &&
               !(p instanceof FurnitureNode)) {
