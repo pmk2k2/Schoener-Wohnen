@@ -28,9 +28,13 @@ public class ToolBarPane extends Pane {
     public final ContextMenu grundrissMenu = new ContextMenu(etageButton, raumButton, wallButton);
     public final ContextMenu wallMenu = new ContextMenu(doorButton, windowButton, socketButton);
 
+    public final Button prevFloorButton = new Button("⬆ Etage");
+    public final Button nextFloorButton = new Button("⬇ Etage");
+
     public ToolBarPane() {
         this.getStyleClass().add("pane-style");
-        Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/Cursor.png"));
+
+        Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/select.png"));
         ImageView iconZeigerView = new ImageView(iconZeiger);
         iconZeigerView.setFitWidth(24);
         iconZeigerView.setFitHeight(24);
@@ -56,8 +60,28 @@ public class ToolBarPane extends Pane {
         furnitureButton.setPrefSize(80, 60);
         furnitureButton.setStyle("-fx-font-size: 24px;");
 
-        VBox buttons = new VBox(selectButton, handButton, deleteButton, grundrissDropButton, wallDropdownButton,
-                furnitureButton);
+        prevFloorButton.setPrefSize(80, 40);
+        nextFloorButton.setPrefSize(80, 40);
+
+        VBox buttons = new VBox(
+                selectButton,
+                handButton,
+                deleteButton,
+                grundrissDropButton,
+                wallDropdownButton,
+                furnitureButton,
+                prevFloorButton,
+                nextFloorButton);
         getChildren().add(buttons);
+    }
+
+    public void setPrevFloorButtonEnabled(boolean enabled) {
+        prevFloorButton.setDisable(!enabled);
+        prevFloorButton.setOpacity(enabled ? 1.0 : 0.5);
+    }
+
+    public void setNextFloorButtonEnabled(boolean enabled) {
+        nextFloorButton.setDisable(!enabled);
+        nextFloorButton.setOpacity(enabled ? 1.0 : 0.5);
     }
 }

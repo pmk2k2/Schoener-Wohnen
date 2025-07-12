@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
 public class RuleViolation {
 
     private final String message;
@@ -24,12 +23,15 @@ public class RuleViolation {
         return Collections.unmodifiableList(involvedObjects);
     }
 
-
     public <T> List<T> getObjectsOfType(Class<T> clazz) {
         return involvedObjects.stream()
                 .filter(clazz::isInstance)
                 .map(clazz::cast)
                 .collect(Collectors.toList());
+    }
+
+    public boolean involves(Object obj) {
+        return involvedObjects.contains(obj);
     }
 
     @Override

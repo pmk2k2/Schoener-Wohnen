@@ -25,7 +25,6 @@ public class MainController {
         this.projectService = new ProjectService();
     }
 
-
     public void createNewProject(String name) {
         projectService.createNewProject(name);
     }
@@ -38,9 +37,8 @@ public class MainController {
         projectService.load(path);
     }
 
-
-    public List<RuleViolation> validateRoom(Room room) {
-        return projectService.validateNewRoom(room);
+    public List<RuleViolation> validateProject() {
+        return getCurrentProject().validate();
     }
 
     public void commitRoom(Room room) {
@@ -54,49 +52,41 @@ public class MainController {
     public void undo() {
         projectService.getCommandManager().undo();
         refreshView();
-        
+
     }
+
     public void redo() {
         projectService.getCommandManager().redo();
         refreshView();
     }
 
-
-    public List<RuleViolation> validateWall(Wall wall) {
-        return projectService.validateNewWall(wall);
-    }
-
-
     public void commitWall(Wall wall) {
         execute(new AddWallCommand(projectService, wall));
     }
-
 
     public void removeWall(Wall wall) {
         execute(new RemoveWallCommand(projectService, wall));
     }
 
-
     public void commitFurniture(PlanObject furn) {
         projectService.getCurrentProject().getPlanObjects().add(furn);
     }
+
     public void removeFurniture(PlanObject furn) {
         projectService.getCurrentProject().getPlanObjects().remove(furn);
     }
-
 
     public void execute(Command command) {
         projectService.execute(command);
     }
 
-
-
     public void showViolations(List<RuleViolation> violations) {
-        if (violations == null || violations.isEmpty()) return;
+        if (violations == null || violations.isEmpty())
+            return;
 
         String msg = violations.stream()
-            .map(RuleViolation::getMessage)
-            .collect(Collectors.joining("\n"));
+                .map(RuleViolation::getMessage)
+                .collect(Collectors.joining("\n"));
 
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Regelverletzung");
@@ -112,18 +102,15 @@ public class MainController {
         }
     }
 
-
     public void setCanvasController(CanvasController canvasController) {
         this.canvasController = canvasController;
     }
-
 
     public Project getCurrentProject() {
         return projectService.getCurrentProject();
     }
 
-
     public ProjectService getProjectService() {
-       return projectService;
+        return projectService;
     }
 }
