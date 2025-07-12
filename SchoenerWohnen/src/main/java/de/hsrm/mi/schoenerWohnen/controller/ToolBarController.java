@@ -39,27 +39,38 @@ public class ToolBarController {
         view.wallDropdownButton.setOnAction(e -> view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0));
 
         view.wallButton.setOnAction(e -> {
-            view.grundrissDropButton.setText("┃ >");
             currentToolSetter.accept(ToolType.WALL);
+            view.updateGrundrissIcon("/img/icons/Wall.png");
         });
 
         view.raumButton.setOnAction(e -> {
-            view.grundrissDropButton.setText("▭ >");
             currentToolSetter.accept(ToolType.ROOM);
+            view.updateGrundrissIcon("/img/icons/Room.png");
         });
 
         view.etageButton.setOnAction(e -> {
-            view.grundrissDropButton.setText("⌂ >");
             currentToolSetter.accept(ToolType.NONE);
             canvasController.addAndShowNewFloor();
+            view.updateGrundrissIcon("/img/icons/Etage.png");
             updateFloorNavigationButtons();
         });
 
-        view.doorButton.setOnAction(e -> view.wallDropdownButton.setText("🚪 >"));
-        view.windowButton.setOnAction(e -> view.wallDropdownButton.setText("⊞ >"));
-        view.socketButton.setOnAction(e -> view.wallDropdownButton.setText("🔌 >"));
-
         view.furnitureButton.setOnAction(e -> toggleFurniturePane.run());
+
+        view.doorButton.setOnAction(e -> {
+            currentToolSetter.accept(ToolType.DOOR);
+            view.updateDoorWindowSteckdoseIcon("/img/icons/Door.png");
+        });
+
+        view.windowButton.setOnAction(e -> {
+            currentToolSetter.accept(ToolType.WINDOW);
+            view.updateDoorWindowSteckdoseIcon("/img/icons/Window.png");
+        });
+
+        view.socketButton.setOnAction(e -> {
+            currentToolSetter.accept(ToolType.STECKDOSE);
+            view.updateDoorWindowSteckdoseIcon("/img/icons/Steckdose.png");
+        });
 
         view.prevFloorButton.setOnAction(e -> {
             int current = canvasController.getCurrentFloorIndex();

@@ -1,5 +1,7 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
+import java.util.List;
+
 import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
@@ -12,18 +14,18 @@ public class ToolBarPane extends Pane {
 
     public final Button selectButton = new Button();
     public final Button handButton = new Button();
-    public final Button deleteButton = new Button("🗑️");
-    public final Button grundrissDropButton = new Button(" ▦ >");
-    public final Button wallDropdownButton = new Button("📏 >");
-    public final Button furnitureButton = new Button("🛋");
+    public final Button deleteButton = new Button();
+    public final Button grundrissDropButton = new Button();
+    public final Button wallDropdownButton = new Button();
+    public final Button furnitureButton = new Button();
 
-    public final MenuItem etageButton = new MenuItem(" ⌂ Etage");
-    public final MenuItem raumButton = new MenuItem(" ▭ Raum");
-    public final MenuItem wallButton = new MenuItem(" ┃ Wand");
+    public final MenuItem etageButton = new MenuItem("Etage");
+    public final MenuItem raumButton = new MenuItem("Raum");
+    public final MenuItem wallButton = new MenuItem("Wand");
 
-    public final MenuItem doorButton = new MenuItem(" 🚪 Tür");
-    public final MenuItem windowButton = new MenuItem(" ⊞ Fenster");
-    public final MenuItem socketButton = new MenuItem(" 🔌 Steckdose");
+    public final MenuItem doorButton = new MenuItem("Tür");
+    public final MenuItem windowButton = new MenuItem("Fenster");
+    public final MenuItem socketButton = new MenuItem("Steckdose");
 
     public final ContextMenu grundrissMenu = new ContextMenu(etageButton, raumButton, wallButton);
     public final ContextMenu wallMenu = new ContextMenu(doorButton, windowButton, socketButton);
@@ -34,31 +36,21 @@ public class ToolBarPane extends Pane {
     public ToolBarPane() {
         this.getStyleClass().add("pane-style");
 
-        Image iconZeiger = new Image(getClass().getResourceAsStream("/img/icons/select.png"));
-        ImageView iconZeigerView = new ImageView(iconZeiger);
-        iconZeigerView.setFitWidth(24);
-        iconZeigerView.setFitHeight(24);
-        selectButton.setGraphic(iconZeigerView);
-        selectButton.setPrefSize(80, 60);
+        styleIconButton(selectButton, "/img/icons/Cursor.png");
+        styleIconButton(handButton, "/img/icons/Hand.png");
+        styleIconButton(deleteButton, "/img/icons/Eraser.png");
+        styleIconButton(grundrissDropButton, "/img/icons/Room.png");
+        styleIconButton(wallDropdownButton, "/img/icons/Door.png");
+        styleIconButton(furnitureButton, "/img/icons/Place_Mobel.png");
 
-        Image iconDrag = new Image(getClass().getResourceAsStream("/img/icons/Hand.png"));
-        ImageView iconDragView = new ImageView(iconDrag);
-        iconDragView.setFitWidth(24);
-        iconDragView.setFitHeight(24);
-        handButton.setGraphic(iconDragView);
-        handButton.setPrefSize(80, 60);
+        List<Button> toolButtons = List.of(
+                selectButton, handButton, deleteButton, grundrissDropButton,
+                wallDropdownButton, furnitureButton);
 
-        deleteButton.setPrefSize(80, 60);
-        deleteButton.setStyle("-fx-font-size: 24px;");
-
-        grundrissDropButton.setPrefSize(80, 60);
-        grundrissDropButton.setStyle("-fx-font-size: 20px;");
-
-        wallDropdownButton.setPrefSize(80, 60);
-        wallDropdownButton.setStyle("-fx-font-size: 18px;");
-
-        furnitureButton.setPrefSize(80, 60);
-        furnitureButton.setStyle("-fx-font-size: 24px;");
+        toolButtons.forEach(btn -> {
+            btn.setPrefSize(80, 60);
+            btn.getStyleClass().add("tool-button");
+        });
 
         prevFloorButton.setPrefSize(80, 40);
         nextFloorButton.setPrefSize(80, 40);
@@ -73,6 +65,30 @@ public class ToolBarPane extends Pane {
                 prevFloorButton,
                 nextFloorButton);
         getChildren().add(buttons);
+    }
+
+    private void styleIconButton(Button button, String iconPath) {
+        Image icon = new Image(getClass().getResourceAsStream(iconPath));
+        ImageView view = new ImageView(icon);
+        view.setFitWidth(32);
+        view.setFitHeight(32);
+        button.setGraphic(view);
+    }
+
+    public void updateGrundrissIcon(String iconPath) {
+        Image icon = new Image(getClass().getResourceAsStream(iconPath));
+        ImageView view = new ImageView(icon);
+        view.setFitWidth(32);
+        view.setFitHeight(32);
+        grundrissDropButton.setGraphic(view);
+    }
+
+    public void updateDoorWindowSteckdoseIcon(String iconPath) {
+        Image icon = new Image(getClass().getResourceAsStream(iconPath));
+        ImageView view = new ImageView(icon);
+        view.setFitWidth(32);
+        view.setFitHeight(32);
+        wallDropdownButton.setGraphic(view);
     }
 
     public void setPrevFloorButtonEnabled(boolean enabled) {

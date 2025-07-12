@@ -1,6 +1,7 @@
 
 .pane-style {
     -fx-background-color: #076171;
+   -fx-border-width: 0;
     
 }
 
@@ -17,51 +18,39 @@
 
 
 /* menu-overlay*/
+
 .menu-overlay {
-    -fx-background-color: #076171;
-    -fx-padding: 12px; 
+    -fx-background-color: #f2f2f2;
+   -fx-border-width: 0;
+   
+}
+.menu-buttons {
+    -fx-min-height: 60px;
+    -fx-pref-height: 60px;
+    -fx-alignment: center-left;
 }
 
 .menu-overlay .button {
-   -fx-background-color: transparent; 
-    -fx-border-color: transparent; 
-        -fx-text-fill: white;  
-            -fx-font-size: 16px;  
-    -fx-font-weight: bold; 
-}
-
-
-
-.furniture-box {
-    -fx-padding: 20;
+    -fx-background-color: transparent;
+    -fx-text-fill: #252525;
+    -fx-font-size: 14px;
     -fx-alignment: center;
-    -fx-pref-width: 200;
 }
 
-.furniture-button {
-    -fx-background-color: transparent;
-    -fx-padding: 5;
-    -fx-pref-width: 80;
-    -fx-pref-height: 80;
+.menu-overlay .button:hover {
+    -fx-background-color: #076171;
+    -fx-text-fill: white;
+    -fx-background-radius: 0;
 }
 
-.furniture-icon {
-    -fx-fit-width: 32;
-    -fx-fit-height: 32;
+
+
+/* toolpane*/
+.tool-button {
+    -fx-background-color: #076171;
+    -fx-font-size: 16px;
 }
 
-.popup-box {
-    -fx-background-color: white;
-    -fx-padding: 10;
-    -fx-border-color: black;
-}
-
-.popup-image-button {
-    -fx-background-color: transparent;
-    -fx-padding: 5;
-}
-
-.popup-image {
-    -fx-fit-width: 80;
-    -fx-fit-height: 80;
+.tool-button:hover {
+    -fx-background-color: #0a7e80;
 }
