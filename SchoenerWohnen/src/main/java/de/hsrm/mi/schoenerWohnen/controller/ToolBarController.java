@@ -17,8 +17,7 @@ public class ToolBarController {
             ToolBarPane view,
             Consumer<ToolType> currentToolSetter,
             Runnable onDeleteSelected,
-            Runnable toggleFurniturePane
-    ) {
+            Runnable toggleFurniturePane) {
         this.view = view;
         this.currentToolSetter = currentToolSetter;
         this.onDeleteSelected = onDeleteSelected;
@@ -30,15 +29,13 @@ public class ToolBarController {
     private void initListeners() {
         view.selectButton.setOnAction(e -> currentToolSetter.accept(ToolType.SELECT));
 
-        view.deleteButton.setOnAction(e ->
-            currentToolSetter.accept(ToolType.DELETE)
-        );
+        view.deleteButton.setOnAction(e -> currentToolSetter.accept(ToolType.DELETE));
 
-        view.grundrissDropButton.setOnAction(e ->
-                view.grundrissMenu.show(view.grundrissDropButton, Side.BOTTOM, 0, 0));
+        view.handButton.setOnAction(e -> currentToolSetter.accept(ToolType.HAND));
 
-        view.wallDropdownButton.setOnAction(e ->
-                view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0));
+        view.grundrissDropButton.setOnAction(e -> view.grundrissMenu.show(view.grundrissDropButton, Side.BOTTOM, 0, 0));
+
+        view.wallDropdownButton.setOnAction(e -> view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0));
 
         view.wallButton.setOnAction(e -> {
             view.grundrissDropButton.setText("┃ >");

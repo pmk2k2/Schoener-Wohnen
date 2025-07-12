@@ -22,15 +22,20 @@ public class Room {
     private void rebuildWalls() {
         walls.clear();
 
-        double x = origin.getX();
-        double y = origin.getY();
-        double right = x + width;
-        double bottom = y + height;
+        double x1 = origin.getX();
+        double y1 = origin.getY();
+        double x2 = x1 + width;
+        double y2 = y1 + height;
 
-        walls.add(new Wall(x, y, right, y));       // Oben
-        walls.add(new Wall(right, y, right, bottom)); // Rechts
-        walls.add(new Wall(right, bottom, x, bottom)); // Unten
-        walls.add(new Wall(x, bottom, x, y));      // Links
+        walls.clear();
+        walls.add(new Wall(x1, y1, x2, y1));   // север
+        walls.add(new Wall(x2, y1, x2, y2));   // восток  (y1 → y2)
+        walls.add(new Wall(x2, y2, x1, y2));   // юг
+        walls.add(new Wall(x1, y2, x1, y1));   // запад   (y2 → y1)
+
+        walls.forEach(w ->
+        System.out.printf("Wall  %6.1f,%6.1f  →  %6.1f,%6.1f%n",
+            w.getStartX(), w.getStartY(), w.getEndX(), w.getEndY()));
     }
 
 
