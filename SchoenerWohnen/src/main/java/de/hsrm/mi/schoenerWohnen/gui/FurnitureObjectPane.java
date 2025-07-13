@@ -29,8 +29,11 @@ public class FurnitureObjectPane extends Pane {
         Button bedButton = new Button("🛏");
         bedButton.setStyle("-fx-font-size: 24px;");
         bedButton.setPrefSize(80, 80);
+        Button tableButton = new Button("🍽");
+        tableButton.setStyle("-fx-font-size: 24px;");
+        tableButton.setPrefSize(80, 80);
 
-        VBox furnitureBox = new VBox(15, chairButton, couchButton, bedButton);
+        VBox furnitureBox = new VBox(15, chairButton, couchButton, bedButton, tableButton);
         furnitureBox.setPadding(new Insets(20));
         furnitureBox.setStyle("-fx-background-color: #eee;");
         furnitureBox.setPrefWidth(200);
@@ -41,10 +44,14 @@ public class FurnitureObjectPane extends Pane {
         Popup chairPopup = createImagePopup("/img/FurnitureObjektsPane/Stuhl/Stuhl", 3);
         Popup sofaPopup = createImagePopup("/img/FurnitureObjektsPane/Sofa_Sessel/Sofa", 5);
         Popup bedPopup = createImagePopup("/img/FurnitureObjektsPane/Bett/Bett", 6);
+        Popup tablePopup = createImagePopup("/img/FurnitureObjektsPane/Tisch/Tisch", 3);
+
 
         chairButton.setOnAction(e -> togglePopup(chairPopup, chairButton, -100));
         couchButton.setOnAction(e -> togglePopup(sofaPopup, couchButton, -100));
         bedButton.setOnAction(e -> togglePopup(bedPopup, bedButton, -100));
+        tableButton.setOnAction(e -> togglePopup(tablePopup, tableButton, -100)); // <-- neu
+
     }
 
     private Popup createImagePopup(String basePath, int count) {

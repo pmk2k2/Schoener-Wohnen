@@ -4,7 +4,6 @@ import java.util.List;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveRoomCommand;
@@ -183,18 +182,11 @@ public class RoomNode extends Pane {
     }
 
     private void moveFurnitureInRoom(Room room, double dx, double dy) {
-        Project project = mainController.getProjectService().getCurrentProject();
-        List<FurnitureObject> furnitureList = project.getFurnitureInRoom(room);
-
-        for (FurnitureObject furniture : furnitureList) {
-            Coordinate pos = furniture.getPosition();
-            Coordinate newPos = new Coordinate(
-                pos.getX() + (int) dx,
-                pos.getY() + (int) dy
-            );
-            furniture.setPosition(newPos);
-
-            mainController.refreshNode(furniture);
+        for (FurnitureObject f : room.getFurnitureObjects()) {
+            Coordinate p = f.getPosition();
+            f.setPosition(new Coordinate(p.getX() + (int) dx,
+                                        p.getY() + (int) dy));
+            mainController.refreshNode(f);
         }
     }
 

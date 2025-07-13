@@ -3,6 +3,7 @@ package de.hsrm.mi.schoenerWohnen.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
@@ -10,9 +11,11 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject.Type;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFloorCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddWallCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveFloorCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveWallCommand;
@@ -23,6 +26,7 @@ public class MainController {
 
     private final ProjectService projectService;
     private CanvasController canvasController;
+    private ToolBarController toolBarController;
 
     public MainController() {
         this.projectService = new ProjectService();
@@ -42,27 +46,23 @@ public class MainController {
     }
 
 
+
+
     public List<RuleViolation> validateRoom(Room room) {
         return projectService.validateNewRoom(room);
     }
 
-    public void commitRoom(Room room) {
-        execute(new AddRoomCommand(projectService, room));
+    public void commitRoom(Room room, Floor targetFloor) {
+        execute(new AddRoomCommand(projectService, room, targetFloor));
     }
 
     public void removeRoom(Room room) {
         execute(new RemoveRoomCommand(projectService, room));
     }
 
-    public void undo() {
-        projectService.getCommandManager().undo();
-        refreshView();
-        
-    }
-    public void redo() {
-        projectService.getCommandManager().redo();
-        refreshView();
-    }
+
+
+    
 
 
     public List<RuleViolation> validateWall(Wall wall) {
@@ -80,8 +80,12 @@ public class MainController {
     }
 
 
-    public void commitFurniture(PlanObject furn) {
-        execute(new AddFurnitureCommand(projectService, furn));
+
+
+
+
+    public void commitFurniture(PlanObject furn, Room r) {
+        execute(new AddFurnitureCommand(projectService, furn, r));
         
     }
 
@@ -92,6 +96,26 @@ public class MainController {
     public List<RuleViolation> validateFurniture(PlanObject object) {
         return projectService.validateFurniture(object);
     }
+
+
+
+    public void commitFloor(Floor f) {
+        execute(new AddFloorCommand(projectService, f));
+        
+    }
+
+    public void removeFloor(Floor f) {
+        execute(new RemoveFloorCommand(projectService, f));
+    }
+
+    public List<RuleViolation> validateFloor(Floor f) {
+        return projectService.validateFloor(f);
+    }
+
+
+
+
+
 
     public void execute(Command command) {
         projectService.execute(command);
@@ -121,8 +145,10 @@ public class MainController {
     }
 
 
-    public void setCanvasController(CanvasController canvasController) {
+    public void setControllers(CanvasController canvasController,ToolBarController toolBarController) {
         this.canvasController = canvasController;
+        this.toolBarController = toolBarController;
+
     }
 
 
@@ -145,5 +171,31 @@ public class MainController {
     public void placeWallObject(Type type) {
         canvasController.placeWallObject(type);
     }
-    
+
+
+    public void undo() {
+        projectService.getCommandManager().undo();
+        refreshView();
+        
+    }
+    public void redo() {
+        projectService.getCommandManager().redo();
+        refreshView();
+    }
+
+
+    public ToolBarController getToolBarController() {
+       return toolBarController;
+    }
+
+    public CanvasController getCanvasController() {
+       return canvasController;
+    }
+
+
+    public void refreshFloor() {
+        if (canvasController != null && getCurrentProject() != null) {
+            canvasController.showFloor(canvasController.getCurrentFloorIndex());
+        }
+    }
 }

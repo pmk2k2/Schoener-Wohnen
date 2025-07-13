@@ -10,21 +10,31 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 
 public class NoFurnitureOverlapRule implements Rule {
 
-    private static final double EPS = 1.0;          
+    private static final double EPS = 1.0;
 
     @Override
     public List<RuleViolation> validate(Project project) {
 
         List<RuleViolation> violations = new ArrayList<>();
 
-        List<Wall>      walls     = project.getWalls();
-        List<Room>      rooms     = project.getRooms();
-        List<FurnitureObject> furn = project.getFurnitureObjects();
+        /* ---------------- данные из модели ---------------- */
 
-        /* ---------- 1) jede Möbel-Instanz einzeln prüfen ---------- */
+        // все комнаты
+        List<Room> rooms = new ArrayList<>(project.getRooms());
+        project.getFloors().forEach(fl -> rooms.addAll(fl.getRooms()));
+
+        // вся мебель
+        List<FurnitureObject> furn = rooms.stream()
+                                          .flatMap(r -> r.getFurnitureObjects().stream())
+                                          .toList();
+
+        // все стены
+        List<Wall> walls = project.getWalls();
+
+        /* ---------- 1) проверка каждой мебели отдельно ---------- */
         for (FurnitureObject f : furn) {
 
-            /* 1a – Kollision mit Wand */
+            // 1a – пересечение со стеной
             for (Wall w : walls) {
                 if (intersectsWall(w, f)) {
                     violations.add(new RuleViolation(
@@ -33,24 +43,22 @@ public class NoFurnitureOverlapRule implements Rule {
                 }
             }
 
-            /* 1b – vollständig in irgendeinem Raum? */
+            // 1b – полностью ли внутри какой-то комнаты
             if (!isInsideAnyRoom(f, rooms)) {
                 violations.add(new RuleViolation(
                     "Möbelobjekt befindet sich außerhalb eines Raums", f));
             }
         }
 
-        /* ---------- 2) paarweises Überlappen zweier Möbel ---------- */
+        /* ---------- 2) взаимо-перекрытие двух мебельных объектов ---------- */
         for (int i = 0; i < furn.size(); i++) {
             FurnitureObject a = furn.get(i);
 
-            // nur Paare i < j untersuchen, damit jede Kombi einmal drankommt
             for (int j = i + 1; j < furn.size(); j++) {
                 FurnitureObject b = furn.get(j);
 
-                if (!rectsOverlap(a, b)) continue;          // kein Kontakt
+                if (!rectsOverlap(a, b)) continue;
 
-                /* beide stapelbar? -> erlaubt;  mindestens eins nicht? -> Fehler */
                 if (!(a.isStackable() && b.isStackable())) {
                     violations.add(new RuleViolation(
                         "Diese beiden Objekte dürfen sich nicht überlappen",
@@ -62,9 +70,8 @@ public class NoFurnitureOverlapRule implements Rule {
         return violations;
     }
 
-    /* ---------- Hilfsmethoden ---------- */
+    /* ---------- вспомогательные методы остались прежними ---------- */
 
-    /** Liegt f vollständig innerhalb mindestens eines Rooms? */
     private boolean isInsideAnyRoom(FurnitureObject f, List<Room> rooms) {
         double fx1 = f.getPosition().getX();
         double fy1 = f.getPosition().getY();
@@ -73,7 +80,7 @@ public class NoFurnitureOverlapRule implements Rule {
 
         for (Room r : rooms) {
             if (fx1 >= r.getLeft() &&
-                fy1 >= r.getTop() &&
+                fy1 >= r.getTop()  &&
                 fx2 <= r.getRight() &&
                 fy2 <= r.getBottom())
                 return true;
@@ -81,28 +88,23 @@ public class NoFurnitureOverlapRule implements Rule {
         return false;
     }
 
-    /** Rechtecke zweier Möbel berühren/überlappen sich? (AABB-Test) */
     private boolean rectsOverlap(FurnitureObject a, FurnitureObject b) {
-        if(!a.equals(b)) {
-            double ax1 = a.getPosition().getX();
-            double ay1 = a.getPosition().getY();
-            double ax2 = ax1 + a.getBreite();
-            double ay2 = ay1 + a.getLaenge();
+        if (a.equals(b)) return false;
 
-            double bx1 = b.getPosition().getX();
-            double by1 = b.getPosition().getY();
-            double bx2 = bx1 + b.getBreite();
-            double by2 = by1 + b.getLaenge();
+        double ax1 = a.getPosition().getX();
+        double ay1 = a.getPosition().getY();
+        double ax2 = ax1 + a.getBreite();
+        double ay2 = ay1 + a.getLaenge();
 
-            // kein Überlapp, falls eine Seite komplett “daneben” liegt
-            return  ax1 < bx2 - EPS && ax2 > bx1 + EPS && ay1 < by2 - EPS && ay2 > by1 + EPS; 
-        } else {
-            return false;
-        }
-        
+        double bx1 = b.getPosition().getX();
+        double by1 = b.getPosition().getY();
+        double bx2 = bx1 + b.getBreite();
+        double by2 = by1 + b.getLaenge();
+
+        return  ax1 < bx2 - EPS && ax2 > bx1 + EPS &&
+                ay1 < by2 - EPS && ay2 > by1 + EPS;
     }
 
-    /** Schnitt Wand-Segment ↔ Möbel-Rechteck  */
     private boolean intersectsWall(Wall wall, FurnitureObject f) {
         double wx1 = wall.getStartX();
         double wy1 = wall.getStartY();

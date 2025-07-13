@@ -6,7 +6,6 @@ import java.util.List;
 public class Floor {
     private final List<Room> rooms = new ArrayList<>();
     private final List<Wall> walls = new ArrayList<>();
-    private final List<FurnitureObject> furnitureObjects = new ArrayList<>();
 
     private int level;
     private String name;
@@ -39,18 +38,6 @@ public class Floor {
 
     public List<Wall> getWalls() {
         return walls;
-    }
-
-    public void addFurniture(FurnitureObject furniture) {
-        furnitureObjects.add(furniture);
-    }
-
-    public void removeFurniture(FurnitureObject furniture) {
-        furnitureObjects.remove(furniture);
-    }
-
-    public List<FurnitureObject> getFurnitureObjects() {
-        return furnitureObjects;
     }
 
     public int getLevel() {
@@ -118,6 +105,12 @@ public class Floor {
     public void setSize(double width, double height) {
         this.width = width;
         this.height = height;
+    }
+
+    public List<FurnitureObject> getFurnitureObjects() {
+        return rooms.stream()
+                    .flatMap(r -> r.getFurnitureObjects().stream())
+                    .toList();
     }
 
     @Override

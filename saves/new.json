@@ -1,0 +1,150 @@
+{
+  "id": 1752367051967,
+  "name": "new",
+  "floors": [
+    {
+      "rooms": [
+        {
+          "id": "851cb669-efd5-488f-9685-8e44e34d95e9",
+          "origin": {
+            "x": 352,
+            "y": 123
+          },
+          "width": 521.0,
+          "height": 386.0,
+          "walls": [
+            {
+              "id": "af4ebf33-974f-4f59-a44b-fdbaeac41bd6",
+              "startX": 352.0,
+              "startY": 123.0,
+              "endX": 873.0,
+              "endY": 123.0
+            },
+            {
+              "id": "fbf4a26b-8cff-497f-bdb4-4a9fd94361d2",
+              "startX": 873.0,
+              "startY": 123.0,
+              "endX": 873.0,
+              "endY": 509.0
+            },
+            {
+              "id": "c2ae2ae9-413d-40ad-b01e-384a5e58fa40",
+              "startX": 873.0,
+              "startY": 509.0,
+              "endX": 352.0,
+              "endY": 509.0
+            },
+            {
+              "id": "bf57551e-2d03-41c2-ac0d-e195a3c59a30",
+              "startX": 352.0,
+              "startY": 509.0,
+              "endX": 352.0,
+              "endY": 123.0
+            }
+          ],
+          "oldLeft": 0.0,
+          "oldTop": 0.0,
+          "oldRight": 0.0,
+          "oldBottom": 0.0
+        }
+      ],
+      "walls": [
+        {
+          "id": "4c46932b-8ba0-4f8b-bc47-4e403b64a61e",
+          "startX": 228.0,
+          "startY": 278.0,
+          "endX": 328.0,
+          "endY": 278.0
+        }
+      ],
+      "furnitureObjects": [
+        {
+          "stackable": false,
+          "id": "cee1ab52-2cb4-489a-9219-3dd8374784d8",
+          "position": {
+            "x": 621,
+            "y": 282
+          },
+          "name": "/img/PlanObjektsImg/Sofa_Sessel/Sofa5.png",
+          "breite": 180,
+          "laenge": 90,
+          "rotation": 0.0
+        }
+      ],
+      "level": 1,
+      "name": "Etage 1",
+      "x": 192.0,
+      "y": 30.0,
+      "width": 775.0,
+      "height": 577.0
+    },
+    {
+      "rooms": [
+        {
+          "id": "ec49b3bc-c457-4602-bbe1-6d96031f8878",
+          "origin": {
+            "x": 358,
+            "y": 144
+          },
+          "width": 300.0,
+          "height": 200.0,
+          "walls": [
+            {
+              "id": "3cdcc933-d73d-458c-904f-3893d16dabff",
+              "startX": 358.0,
+              "startY": 144.0,
+              "endX": 658.0,
+              "endY": 144.0
+            },
+            {
+              "id": "663ef3cf-32d4-4f12-9b87-659957996a56",
+              "startX": 658.0,
+              "startY": 144.0,
+              "endX": 658.0,
+              "endY": 344.0
+            },
+            {
+              "id": "cb4217e5-8721-41b0-94da-ee6db795e6bd",
+              "startX": 658.0,
+              "startY": 344.0,
+              "endX": 358.0,
+              "endY": 344.0
+            },
+            {
+              "id": "d43cbc2b-f855-4cc7-8f20-451973f9ca58",
+              "startX": 358.0,
+              "startY": 344.0,
+              "endX": 358.0,
+              "endY": 144.0
+            }
+          ],
+          "oldLeft": 0.0,
+          "oldTop": 0.0,
+          "oldRight": 0.0,
+          "oldBottom": 0.0
+        }
+      ],
+      "walls": [],
+      "furnitureObjects": [
+        {
+          "stackable": false,
+          "id": "9f4e6241-f1df-4d96-8f62-f5b45110d485",
+          "position": {
+            "x": 518,
+            "y": 221
+          },
+          "name": "/img/PlanObjektsImg/Stuhl/Stuhl2.png",
+          "breite": 45,
+          "laenge": 45,
+          "rotation": 0.0
+        }
+      ],
+      "level": 2,
+      "name": "Etage 2",
+      "x": 336.0,
+      "y": 129.0,
+      "width": 338.0,
+      "height": 227.0
+    }
+  ]
+}

@@ -3,7 +3,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 public abstract class PlanObject implements Cloneable{
-    UUID id;  
+    UUID id;
+    private UUID roomId;
     Coordinate position;
     String name;
     float breite;
@@ -89,6 +90,9 @@ public abstract class PlanObject implements Cloneable{
     public void setRotation(float rotation) {
         this.rotation = rotation;
     }
+
+    public UUID getRoomId()   { return roomId; }
+    public void setRoomId(UUID id) { this.roomId = id; }
 
     @Override public boolean equals(Object o) {
         if (this == o) return true;

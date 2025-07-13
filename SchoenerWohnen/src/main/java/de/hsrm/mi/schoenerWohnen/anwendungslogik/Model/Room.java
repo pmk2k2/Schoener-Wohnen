@@ -2,6 +2,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class Room {
@@ -10,6 +11,8 @@ public class Room {
     private final Coordinate origin;
     private double width, height;
     private final List<Wall> walls = new ArrayList<>(4);
+    private final List<PlanObject> planObjects = new ArrayList<>();
+
     double oldLeft, oldTop, oldRight, oldBottom;
 
     public Room(Coordinate origin, double width, double height) {
@@ -132,4 +135,68 @@ public class Room {
     public double getArea() {
         return width * height;
     }
+
+
+
+    /* ---------- PlanObjects ---------- */
+
+    public List<PlanObject> getPlanObjects() { return planObjects; }
+
+    public void addPlanObject(PlanObject p) {
+        Objects.requireNonNull(p);
+        if (planObjects.contains(p)) return;
+        planObjects.add(p);
+        p.setRoomId(id);
+    }
+
+    public void removePlanObject(PlanObject p) {
+        Objects.requireNonNull(p);
+        if (planObjects.remove(p)) {
+            if (id.equals(p.getRoomId())) {
+                p.setRoomId(null);
+            }
+        }
+    }
+
+    public List<FurnitureObject> getFurnitureObjects() {
+        return planObjects.stream()
+                        .filter(FurnitureObject.class::isInstance)
+                        .map(FurnitureObject.class::cast)
+                        .toList();
+    }
+
+
+
+    /* ------------------------------------------------------------
+    *  WANDOBJEKTE  –  Convenience-API auf Room-Ebene
+    * -----------------------------------------------------------*/
+
+    /** Liefert alle WallObjects, die in diesem Raum liegen. */
+    public List<WallObject> getWallObjects() {
+        return planObjects.stream()
+                        .filter(WallObject.class::isInstance)
+                        .map(WallObject.class::cast)
+                        .toList(); 
+    }
+
+    /** Fügt ein Wandobjekt dem Raum (und nur ihm) hinzu. */
+    public void addWallObject(WallObject obj) {
+        Objects.requireNonNull(obj);
+        if (planObjects.contains(obj)) return;
+
+        planObjects.add(obj);
+        obj.setRoomId(id);
+    }
+
+    /** Entfernt ein Wandobjekt wieder aus dem Raum. */
+    public void removeWallObject(WallObject obj) {
+        Objects.requireNonNull(obj);
+
+        if (planObjects.remove(obj)) {     
+            if (id.equals(obj.getRoomId())) {
+                obj.setRoomId(null);
+            }
+        }
+    }
+
 }

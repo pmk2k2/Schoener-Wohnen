@@ -3,8 +3,10 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
@@ -96,9 +98,23 @@ public class ProjectService {
         return simulateAddThenValidate(() -> currentProject.getWalls().add(wall), () -> currentProject.getWalls().remove(wall));
     }
 
-    public List<RuleViolation> validateFurniture(PlanObject object) {
-        return simulateAddThenValidate(() -> currentProject.getPlanObjects().add(object), () -> currentProject.getPlanObjects().remove(object));
+    public List<RuleViolation> validateFurniture(PlanObject obj) {
 
+        if (currentProject == null) return List.of();
+
+        Room host = findRoom(obj.getRoomId());
+
+        return simulateAddThenValidate(
+            () -> {
+                if (host != null) host.addPlanObject(obj);
+            },
+            () -> {
+                if (host != null) host.removePlanObject(obj);
+            });
+    }
+
+    public List<RuleViolation> validateFloor(Floor floor) {
+        return simulateAddThenValidate(() -> currentProject.getFloors().add(floor), () -> currentProject.getFloors().remove(floor));
     }
 
     private List<RuleViolation> simulateAddThenValidate(Runnable addAction, Runnable removeAction) {
@@ -109,14 +125,27 @@ public class ProjectService {
         return result;
     }
 
-    public void commitRoom(Room room) {
-        if (currentProject != null) currentProject.addRoom(room);
+
+
+
+    public void commitRoom(Room room, @Nullable Floor toFloor) {
+        if (currentProject == null) return;
+        if (toFloor == null)
+            currentProject.addRoom(room);  
+        else
+            currentProject.addRoom(room, toFloor);
     }
 
     public void commitWall(Wall wall) {
         if (currentProject != null) currentProject.addWall(wall);
     }
 
+    public void commitFloor(Floor floor) {
+        if (currentProject != null) currentProject.addFloor(floor);
+    }
+
+
+    
     public List<RuleViolation> removeRoom(Room r) {
         return safelyExecute(() -> currentProject.removeRoom(r));
     }
@@ -124,6 +153,39 @@ public class ProjectService {
     public List<RuleViolation> removeWall(Wall w) {
         return safelyExecute(() -> currentProject.removeWall(w));
     }
+
+    public List<RuleViolation> removeFloor(Floor floor) {
+        return safelyExecute(() -> currentProject.removeFloor(floor));
+    }
+
+
+    public void commitPlanObject(PlanObject obj, Room room) {
+        if (currentProject == null || room == null) return;
+        room.addPlanObject(obj);                     // ← объект попадает ТОЛЬКО в комнату
+    }
+
+    public void commitFurniture(PlanObject obj) {
+        Room r = findRoom(obj.getRoomId());
+        commitPlanObject(obj, r);
+    }
+
+    /* удаление одной «мебели» */
+    public List<RuleViolation> removePlanObject(PlanObject obj) {
+        if (currentProject == null) return List.of();
+
+        Room host = findRoom(obj.getRoomId());
+        return safelyExecute(() -> {
+            if (host != null) host.removePlanObject(obj);
+        });
+    }
+
+    /* alias для прежнего API */
+    public List<RuleViolation> removePlanObjekte(PlanObject obj) {
+        return removePlanObject(obj);
+    }
+
+
+
 
     private List<RuleViolation> safelyExecute(Runnable action) {
         if (currentProject == null) return List.of();
@@ -144,9 +206,6 @@ public class ProjectService {
         cmdMgr.executeCommand(command);
     }
 
-    public void removePlanObject(PlanObject p) {
-        currentProject.getPlanObjects().removeIf(po -> po.getId().equals(p.getId()));
-    }
 
     public List<WallObject> getWallObjectsOnWall(Wall wall) {
         return getWallObjects().stream()
@@ -154,8 +213,20 @@ public class ProjectService {
             .collect(Collectors.toList());
     }
 
+    private Room findRoom(UUID roomId) {
+        if (roomId == null) return null;
+        return currentProject.getRooms().stream()
+                             .filter(r -> r.getId().equals(roomId))
+                             .findFirst()
+                             .orElse(null);
+    }
+
     private List<WallObject> getWallObjects() {
-        return currentProject.getWallObjects();
+        if (currentProject == null) return List.of();
+        return currentProject.getFloors().stream()
+                .flatMap(f -> f.getRooms().stream())
+                .flatMap(r -> r.getWallObjects().stream())
+                .toList();
     }
 
     

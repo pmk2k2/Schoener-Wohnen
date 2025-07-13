@@ -3,6 +3,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
@@ -10,15 +11,11 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 public class Project {
     private long id;
     private String name;
-    private final List<Floor> floors;
     private final List<Room> rooms;
     private final List<Wall> walls;
-    private final List<PlanObject> planObjects = new ArrayList<>();
-    private final List<WallObject> wallObjects = new ArrayList<>();
+    private final List<Floor> floors;
 
-
-
-    private transient  Path filePath;
+    private transient Path filePath;
 
     public Project(String name) {
         this.id = System.currentTimeMillis();
@@ -27,9 +24,33 @@ public class Project {
         this.rooms = new ArrayList<>();
         this.walls = new ArrayList<>();
     }
-    public List<PlanObject> getPlanObjects() { 
-        return planObjects;
+
+
+
+
+    public List<PlanObject> getPlanObjects() {
+        return floors.stream()
+                    .flatMap(f -> f.getFurnitureObjects().stream())
+                    .map(po -> (PlanObject) po)
+                    .toList();
     }
+
+    public void addPlanObject(PlanObject o, Room room) {
+        Objects.requireNonNull(o);
+        Objects.requireNonNull(room);
+        room.addPlanObject(o);          
+    }
+
+    public void removePlanObject(PlanObject o, Room room) {
+        Objects.requireNonNull(o);
+        Objects.requireNonNull(room);
+        room.removePlanObject(o);
+    }
+
+
+
+
+
 
     public List<Wall> getWalls() {
         return walls;
@@ -42,6 +63,8 @@ public class Project {
     public void removeWall(Wall wall) {
         walls.remove(wall);
     }
+
+
 
     public void addFloor(Floor floor) {
         floors.add(floor);
@@ -56,33 +79,42 @@ public class Project {
     }
 
     public List<Room> getRooms() {
-        return rooms;
+        List<Room> all = new ArrayList<>(rooms);
+        floors.forEach(fl -> all.addAll(fl.getRooms()));
+        return all;
     }
 
 
-   public void addRoom(Room room) {
-        rooms.add(room);               // einfach übernehmen
-        walls.addAll(room.getWalls()); // ihre Wände werden _eigenständig_
+    public void addRoom(Room room) {
+        rooms.add(room);
+        walls.addAll(room.getWalls());
+    }
+
+    public void addRoom(Room room, Floor floor) {
+        floor.addRoom(room);
+        walls.addAll(room.getWalls());
     }
 
 
     public void removeRoom(Room room) {
-        rooms.remove(room);
 
-        for (Wall wall : room.getWalls()) {
-            if (!isWallUsedByOtherRooms(wall)) {
-                walls.remove(wall);
-            }
+        if (rooms.remove(room)) {
+            walls.removeAll(room.getWalls());
+            return;
+        }
+
+        Floor container = floors.stream()
+                            .filter(fl -> fl.getRooms().remove(room))
+                            .findFirst()
+                            .orElse(null);
+
+        if (container != null) {
+            walls.removeAll(room.getWalls());
         }
     }
 
 
-    private boolean isWallUsedByOtherRooms(Wall wall) {
-        for (Room r : rooms) {
-            if (r.getWalls().contains(wall)) return true;
-        }
-        return false;
-    }
+
 
     public List<RuleViolation> validate() {
         return new ArrayList<>();
@@ -112,30 +144,9 @@ public class Project {
         return 0; 
     }
 
-    public List<FurnitureObject> getFurnitureObjects() {
-        List<FurnitureObject> result = new ArrayList<>();
-        for (PlanObject obj : planObjects) {
-            if (obj instanceof FurnitureObject) {
-                result.add((FurnitureObject) obj);
-            }
-        }
-        return result;
-    }
-    
-    public List<WallObject> getWallObjects() {
-        List<WallObject> result = new ArrayList<>();
-        for (PlanObject obj : planObjects) {
-            if (obj instanceof WallObject) {
-                result.add((WallObject) obj);
-            }
-        }
-        return result;
-    }
-
     public List<FurnitureObject> getFurnitureInRoom(Room room) {
-        return getFurnitureObjects().stream()
+        return room.getFurnitureObjects().stream()
             .filter(f -> room.getId().equals(f.getRoomId()))
             .collect(Collectors.toList());
     }
-    
 }

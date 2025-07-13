@@ -17,10 +17,12 @@ public class MainWindow extends Application {
     private ToolBarPane toolBarPane;
     private FurnitureObjectPane furnitureObjectPane;
     private CanvasPane canvasPane;
-    BorderPane root;
+    private BorderPane root;
     private boolean furniturePaneVisible = false;
+
     private CanvasController canvasController;
-    MainController mainController;
+    private ToolBarController toolBarController;
+    private MainController mainController;
 
     public MainWindow(MainController mainController) {
         this.mainController = mainController;
@@ -29,24 +31,28 @@ public class MainWindow extends Application {
     @Override
     public void start(Stage primaryStage) {
         MenuController menuController = new MenuController(primaryStage, mainController);
+
         canvasPane = new CanvasPane();
         ScrollPane scrollPane = new ScrollPane(canvasPane);
         scrollPane.setPannable(false);
         canvasPane.setScrollPane(scrollPane);
+
         toolBarPane = new ToolBarPane();
         furnitureObjectPane = new FurnitureObjectPane();
+
         menuOverlay = new MenuOverlay(menuController);
         menuOverlay.setCanvasPane(canvasPane);
 
         canvasController = new CanvasController(canvasPane, mainController);
 
-        ToolBarController toolBarController = new ToolBarController(
+        toolBarController = new ToolBarController(
                 toolBarPane,
                 canvasController::setTool,
                 null,
-                this::toggleFurniturePane, mainController);
+                this::toggleFurniturePane, canvasController, mainController);
 
-        mainController.setCanvasController(canvasController);
+        //canvasController.setToolBarController(toolBarController);
+        mainController.setControllers(canvasController, toolBarController);
 
         root = new BorderPane();
         VBox topArea = new VBox(menuOverlay);
