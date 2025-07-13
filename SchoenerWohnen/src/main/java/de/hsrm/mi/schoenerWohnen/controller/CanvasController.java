@@ -32,7 +32,8 @@ import javafx.scene.shape.Rectangle;
 public class CanvasController {
 
     public enum ToolType {
-        NONE, SELECT, DELETE, WALL, ROOM, FLOOR, HAND
+        NONE, SELECT, DELETE, WALL, ROOM, FLOOR, HAND,
+        DOOR, WINDOW, STECKDOSE
     }
 
     private CanvasPane canvas;

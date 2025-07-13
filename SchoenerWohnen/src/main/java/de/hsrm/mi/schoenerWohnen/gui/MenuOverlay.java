@@ -17,6 +17,7 @@ public class MenuOverlay extends Pane {
         this.controller = controller;
 
         Button fileButton = new Button(" File ");
+        fileButton.setPrefSize(80, 60);
 
         MenuItem newButton = new MenuItem("New project");
         MenuItem openButton = new MenuItem("Open");
@@ -41,11 +42,14 @@ public class MenuOverlay extends Pane {
 
         Button undoButton = new Button("Undo");
         Button redoButton = new Button("Redo");
+        undoButton.setPrefSize(80, 60);
+        redoButton.setPrefSize(80, 60);
 
         undoButton.setOnAction(e -> controller.onUndo());
         redoButton.setOnAction(e -> controller.onRedo());
 
         HBox buttons = new HBox();
+        buttons.getStyleClass().add("menu-buttons");
         buttons.getChildren().addAll(
                 fileButton,
                 undoButton,
