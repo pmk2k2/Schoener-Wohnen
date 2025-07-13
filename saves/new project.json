@@ -1,210 +1,229 @@
 {
-  "id": 1752149091111,
+  "id": 1752366625970,
   "name": "New Project",
-  "floors": [],
-  "rooms": [
+  "floors": [
     {
-      "id": "1a34592f-4ced-48c0-b2f8-0d2854a1a733",
-      "origin": {
-        "x": 302,
-        "y": 197
-      },
-      "width": 150.0,
-      "height": 263.0,
+      "rooms": [],
+      "walls": [],
+      "furnitureObjects": [],
+      "level": 1,
+      "name": "Etage 1",
+      "x": 239.0,
+      "y": 26.0,
+      "width": 574.0,
+      "height": 393.0
+    },
+    {
+      "rooms": [
+        {
+          "id": "8720446d-d6d6-480f-8187-301c55eef969",
+          "origin": {
+            "x": 429,
+            "y": 97
+          },
+          "width": 300.0,
+          "height": 200.0,
+          "walls": [
+            {
+              "id": "1d33de1f-31e1-46d4-aa0e-51bac2ea4bbf",
+              "startX": 429.0,
+              "startY": 97.0,
+              "endX": 729.0,
+              "endY": 97.0
+            },
+            {
+              "id": "dbacdd03-b007-4acd-b6dd-fda23686b910",
+              "startX": 729.0,
+              "startY": 97.0,
+              "endX": 729.0,
+              "endY": 297.0
+            },
+            {
+              "id": "29bfcdac-4b8a-4dce-a2dd-4ba809e03c0c",
+              "startX": 729.0,
+              "startY": 297.0,
+              "endX": 429.0,
+              "endY": 297.0
+            },
+            {
+              "id": "9978a497-6c87-4905-9c16-f9103c5a2b4a",
+              "startX": 429.0,
+              "startY": 297.0,
+              "endX": 429.0,
+              "endY": 97.0
+            }
+          ],
+          "oldLeft": 0.0,
+          "oldTop": 0.0,
+          "oldRight": 0.0,
+          "oldBottom": 0.0
+        }
+      ],
       "walls": [
         {
-          "id": "dd94658e-ce62-4741-9896-0c7050a2081e",
-          "startX": 302.0,
-          "startY": 197.0,
-          "endX": 452.0,
-          "endY": 197.0
-        },
-        {
-          "id": "3c7cded7-9201-4047-9d32-d689f89285d3",
-          "startX": 452.0,
-          "startY": 197.0,
-          "endX": 452.0,
-          "endY": 460.0
-        },
-        {
-          "id": "3778888a-1bc8-4911-82b4-f8cb0d1098e3",
-          "startX": 452.0,
-          "startY": 460.0,
-          "endX": 302.0,
-          "endY": 460.0
-        },
-        {
-          "id": "bacad096-b9b3-48fe-ab67-a49937b52ae1",
-          "startX": 302.0,
-          "startY": 460.0,
-          "endX": 302.0,
-          "endY": 197.0
+          "id": "aa418268-de0b-42bc-892b-13bcc2197881",
+          "startX": 282.0,
+          "startY": 218.0,
+          "endX": 382.0,
+          "endY": 218.0
         }
-      ]
-    },
-    {
-      "id": "d7fab9eb-d18f-4a7b-9c66-db8e484c1c9f",
-      "origin": {
-        "x": 151,
-        "y": 197
-      },
-      "width": 150.0,
-      "height": 108.0,
-      "walls": [
+      ],
+      "furnitureObjects": [
         {
-          "id": "aeb50ce7-7d5d-4688-8f75-9b9ee9c95ef8",
-          "startX": 151.0,
-          "startY": 197.0,
-          "endX": 301.0,
-          "endY": 197.0
-        },
-        {
-          "id": "a10c5a48-b1d2-4766-84cc-f6d56b60513c",
-          "startX": 301.0,
-          "startY": 197.0,
-          "endX": 301.0,
-          "endY": 305.0
-        },
-        {
-          "id": "730e4930-658c-4713-a651-c9c4ddd5d11f",
-          "startX": 301.0,
-          "startY": 305.0,
-          "endX": 151.0,
-          "endY": 305.0
-        },
-        {
-          "id": "2646b872-214e-4b0d-9c64-84fbca704b08",
-          "startX": 151.0,
-          "startY": 305.0,
-          "endX": 151.0,
-          "endY": 197.0
+          "stackable": false,
+          "id": "cc215d6b-1c03-40bf-ad9d-95c48f44c54d",
+          "position": {
+            "x": 601,
+            "y": 215
+          },
+          "name": "/img/PlanObjektsImg/Stuhl/Stuhl3.png",
+          "breite": 45,
+          "laenge": 45,
+          "rotation": 0.0
         }
-      ]
+      ],
+      "level": 2,
+      "name": "Etage 2",
+      "x": 191.0,
+      "y": 58.0,
+      "width": 569.0,
+      "height": 411.0
     },
     {
-      "id": "7897fb05-3525-4f60-92ef-6adcfb5d8940",
-      "origin": {
-        "x": 151,
-        "y": 305
-      },
-      "width": 150.0,
-      "height": 155.0,
-      "walls": [
+      "rooms": [
         {
-          "id": "9cc101d6-62d6-41d6-8d0e-b972451e6e6f",
-          "startX": 151.0,
-          "startY": 305.0,
-          "endX": 301.0,
-          "endY": 305.0
-        },
-        {
-          "id": "d00d0e33-6671-4bf5-8b20-3db6b5b95356",
-          "startX": 301.0,
-          "startY": 305.0,
-          "endX": 301.0,
-          "endY": 460.0
-        },
-        {
-          "id": "8df9a5a8-c75f-41b9-a13d-630363ba2185",
-          "startX": 301.0,
-          "startY": 460.0,
-          "endX": 151.0,
-          "endY": 460.0
-        },
-        {
-          "id": "64dafa07-67e5-4e8b-b321-6be5bbe5cdf8",
-          "startX": 151.0,
-          "startY": 460.0,
-          "endX": 151.0,
-          "endY": 305.0
+          "id": "c6b74d07-0b98-4435-be47-ce17ea3c3530",
+          "origin": {
+            "x": 275,
+            "y": 147
+          },
+          "width": 300.0,
+          "height": 200.0,
+          "walls": [
+            {
+              "id": "201b93b1-a37f-4bee-b3e9-6f28c53dfa77",
+              "startX": 275.0,
+              "startY": 147.0,
+              "endX": 575.0,
+              "endY": 147.0
+            },
+            {
+              "id": "4eea4f07-4a22-42fc-93cc-ef31db4f8bf2",
+              "startX": 575.0,
+              "startY": 147.0,
+              "endX": 575.0,
+              "endY": 347.0
+            },
+            {
+              "id": "77a3353b-6c23-4231-9fec-f147e59d2b0b",
+              "startX": 575.0,
+              "startY": 347.0,
+              "endX": 275.0,
+              "endY": 347.0
+            },
+            {
+              "id": "1b9c9104-0bce-4ec2-9acf-b19a641b7a33",
+              "startX": 275.0,
+              "startY": 347.0,
+              "endX": 275.0,
+              "endY": 147.0
+            }
+          ],
+          "oldLeft": 0.0,
+          "oldTop": 0.0,
+          "oldRight": 0.0,
+          "oldBottom": 0.0
         }
-      ]
-    }
-  ],
-  "walls": [
-    {
-      "id": "9cc101d6-62d6-41d6-8d0e-b972451e6e6f",
-      "startX": 151.0,
-      "startY": 305.0,
-      "endX": 301.0,
-      "endY": 305.0
+      ],
+      "walls": [],
+      "furnitureObjects": [
+        {
+          "stackable": false,
+          "id": "e1985e25-9998-46ed-8e60-76d78e64e4fc",
+          "position": {
+            "x": 458,
+            "y": 227
+          },
+          "name": "/img/PlanObjektsImg/Stuhl/Stuhl2.png",
+          "breite": 45,
+          "laenge": 45,
+          "rotation": 0.0
+        }
+      ],
+      "level": 3,
+      "name": "Etage 3",
+      "x": 100.0,
+      "y": 100.0,
+      "width": 627.0,
+      "height": 388.0
     },
     {
-      "id": "d00d0e33-6671-4bf5-8b20-3db6b5b95356",
-      "startX": 301.0,
-      "startY": 305.0,
-      "endX": 301.0,
-      "endY": 405.0
-    },
-    {
-      "id": "8df9a5a8-c75f-41b9-a13d-630363ba2185",
-      "startX": 301.0,
-      "startY": 405.0,
-      "endX": 151.0,
-      "endY": 405.0
-    },
-    {
-      "id": "64dafa07-67e5-4e8b-b321-6be5bbe5cdf8",
-      "startX": 151.0,
-      "startY": 405.0,
-      "endX": 151.0,
-      "endY": 305.0
-    },
-    {
-      "id": "aeb50ce7-7d5d-4688-8f75-9b9ee9c95ef8",
-      "startX": 423.0,
-      "startY": 487.0,
-      "endX": 573.0,
-      "endY": 487.0
-    },
-    {
-      "id": "a10c5a48-b1d2-4766-84cc-f6d56b60513c",
-      "startX": 573.0,
-      "startY": 487.0,
-      "endX": 573.0,
-      "endY": 587.0
-    },
-    {
-      "id": "730e4930-658c-4713-a651-c9c4ddd5d11f",
-      "startX": 573.0,
-      "startY": 587.0,
-      "endX": 423.0,
-      "endY": 587.0
-    },
-    {
-      "id": "2646b872-214e-4b0d-9c64-84fbca704b08",
-      "startX": 423.0,
-      "startY": 587.0,
-      "endX": 423.0,
-      "endY": 487.0
-    },
-    {
-      "id": "dd94658e-ce62-4741-9896-0c7050a2081e",
-      "startX": 302.0,
-      "startY": 197.0,
-      "endX": 452.0,
-      "endY": 197.0
-    },
-    {
-      "id": "3c7cded7-9201-4047-9d32-d689f89285d3",
-      "startX": 452.0,
-      "startY": 197.0,
-      "endX": 452.0,
-      "endY": 460.0
-    },
-    {
-      "id": "3778888a-1bc8-4911-82b4-f8cb0d1098e3",
-      "startX": 452.0,
-      "startY": 460.0,
-      "endX": 302.0,
-      "endY": 460.0
-    },
-    {
-      "id": "bacad096-b9b3-48fe-ab67-a49937b52ae1",
-      "startX": 302.0,
-      "startY": 460.0,
-      "endX": 302.0,
-      "endY": 197.0
+      "rooms": [
+        {
+          "id": "1d5a9496-4d4b-4853-991a-aea7ab248818",
+          "origin": {
+            "x": 164,
+            "y": 124
+          },
+          "width": 300.0,
+          "height": 200.0,
+          "walls": [
+            {
+              "id": "cb19da00-bb96-426e-9d23-b92d8e267805",
+              "startX": 164.0,
+              "startY": 124.0,
+              "endX": 464.0,
+              "endY": 124.0
+            },
+            {
+              "id": "c97628af-81b3-4120-94ea-67a5983d135a",
+              "startX": 464.0,
+              "startY": 124.0,
+              "endX": 464.0,
+              "endY": 324.0
+            },
+            {
+              "id": "a1710bcd-810a-4f19-977b-4c32ee37e337",
+              "startX": 464.0,
+              "startY": 324.0,
+              "endX": 164.0,
+              "endY": 324.0
+            },
+            {
+              "id": "f90d7dea-cb02-4889-bd33-1c623395b1b9",
+              "startX": 164.0,
+              "startY": 324.0,
+              "endX": 164.0,
+              "endY": 124.0
+            }
+          ],
+          "oldLeft": 0.0,
+          "oldTop": 0.0,
+          "oldRight": 0.0,
+          "oldBottom": 0.0
+        }
+      ],
+      "walls": [],
+      "furnitureObjects": [
+        {
+          "stackable": false,
+          "id": "33eed5d2-3594-43be-a97a-85d8932678eb",
+          "position": {
+            "x": 359,
+            "y": 225
+          },
+          "name": "/img/PlanObjektsImg/Stuhl/Stuhl2.png",
+          "breite": 45,
+          "laenge": 45,
+          "rotation": 0.0
+        }
+      ],
+      "level": 4,
+      "name": "Etage 4",
+      "x": 100.0,
+      "y": 100.0,
+      "width": 483.0,
+      "height": 266.0
     }
   ]
 }

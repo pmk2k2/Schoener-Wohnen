@@ -4,29 +4,17 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Objects;
 
-
-
 public class CommandManager {
     private Deque<Command> undoStack;
     private Deque<Command> redoStack;
     private final int maxHistorySize;
 
-
     public CommandManager(int maxHistorySize) {
         this.maxHistorySize = Math.max(1, maxHistorySize);
-        this.undoStack = new ArrayDeque<>(this.maxHistorySize);
-        this.redoStack = new ArrayDeque<>(this.maxHistorySize);
         System.out.println(String.format("Initialized CommandManager with history size %d", this.maxHistorySize));
-        undoStack = new ArrayDeque<>();
-        redoStack = new ArrayDeque<>();
+        this.undoStack = new ArrayDeque<>();
+        this.redoStack = new ArrayDeque<>();
     }
-
-    public void execute(Command command) {
-        command.execute();
-        undoStack.push(command);
-        redoStack.clear();
-    }
-
 
     public synchronized void executeCommand(Command command) {
         Objects.requireNonNull(command, "Command cannot be null");
@@ -36,11 +24,11 @@ public class CommandManager {
             redoStack.clear();
             System.out.println(String.format("Executed command %s", command.getClass().getSimpleName()));
         } catch (Exception e) {
-            System.out.println(String.format("Error executing command %s, %s, %s", command.getClass().getSimpleName(), e.getMessage(), e));
+            System.out.println(String.format("Error executing command %s, %s, %s", command.getClass().getSimpleName(),
+                    e.getMessage(), e));
             throw e;
         }
     }
-
 
     public synchronized boolean undo() {
         if (undoStack.isEmpty()) {
@@ -54,11 +42,11 @@ public class CommandManager {
             System.out.println(String.format("Undid command %s", command.getClass().getSimpleName()));
             return true;
         } catch (Exception e) {
-            System.out.println(String.format("Error undoing command %s: %s", command.getClass().getSimpleName(), e.getMessage(), e));
+            System.out.println(String.format("Error undoing command %s: %s", command.getClass().getSimpleName(),
+                    e.getMessage(), e));
             return false;
         }
     }
-
 
     public void redo() {
         if (!redoStack.isEmpty()) {
@@ -70,7 +58,6 @@ public class CommandManager {
             System.out.println("redoStack is empty");
         }
     }
-
 
     public synchronized void clearHistory() {
         undoStack.clear();
@@ -92,7 +79,6 @@ public class CommandManager {
         redoStack.push(command);
     }
 
-
     public synchronized int getUndoCount() {
         return undoStack.size();
     }
@@ -102,7 +88,7 @@ public class CommandManager {
     }
 
     public void clearAll() {
-       undoStack.clear();
+        undoStack.clear();
         redoStack.clear();
     }
 }

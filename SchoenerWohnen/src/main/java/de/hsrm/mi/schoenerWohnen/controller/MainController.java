@@ -3,12 +3,16 @@ package de.hsrm.mi.schoenerWohnen.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFloorCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddWallCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCommand;
@@ -41,12 +45,16 @@ public class MainController {
         return getCurrentProject().validate();
     }
 
-    public void commitRoom(Room room) {
-        execute(new AddRoomCommand(projectService, room));
+    public void commitFloor(Floor floor) {
+        execute(new AddFloorCommand(projectService, floor));
     }
 
-    public void removeRoom(Room room) {
-        execute(new RemoveRoomCommand(projectService, room));
+    public void commitRoom(Floor floor, Room room) {
+        execute(new AddRoomCommand(projectService, floor, room));
+    }
+
+    public void removeRoom(Floor floor, Room room) {
+        execute(new RemoveRoomCommand(projectService, floor, room));
     }
 
     public void undo() {
@@ -60,20 +68,23 @@ public class MainController {
         refreshView();
     }
 
-    public void commitWall(Wall wall) {
-        execute(new AddWallCommand(projectService, wall));
+    public void commitWall(Floor floor, Wall wall) {
+        execute(new AddWallCommand(projectService, floor, wall));
     }
 
-    public void removeWall(Wall wall) {
-        execute(new RemoveWallCommand(projectService, wall));
+    public void removeWall(Floor floor, Wall wall) {
+        execute(new RemoveWallCommand(projectService, floor, wall));
     }
 
-    public void commitFurniture(PlanObject furn) {
-        projectService.getCurrentProject().getPlanObjects().add(furn);
+    public void commitFurniture(Floor floor, FurnitureObject furniture) {
+        execute(new AddFurnitureCommand(projectService, furniture, floor));
     }
 
-    public void removeFurniture(PlanObject furn) {
-        projectService.getCurrentProject().getPlanObjects().remove(furn);
+    public void removeFurniture(FurnitureObject furniture) {
+        Floor currentFloor = canvasController.getCurrentFloor();
+        if (currentFloor != null) {
+            currentFloor.getFurnitureObjects().remove(furniture);
+        }
     }
 
     public void execute(Command command) {

@@ -13,23 +13,19 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 public class Project {
     private long id;
     private String name;
-    private final List<Floor> floors;
-    private final List<Room> rooms;
-    private final List<Wall> walls;
-    private final List<PlanObject> planObjects = new ArrayList<>();
+    private final List<Floor> floors = new ArrayList<>();
 
     private transient Path filePath;
 
     public Project(String name) {
         this.id = System.currentTimeMillis();
         this.name = name;
-        this.floors = new ArrayList<>();
-        this.rooms = new ArrayList<>();
-        this.walls = new ArrayList<>();
     }
 
-    public List<PlanObject> getPlanObjects() {
-        return planObjects;
+    public List<Room> getRooms() {
+        return floors.stream()
+                .flatMap(f -> f.getRooms().stream())
+                .collect(Collectors.toList());
     }
 
     public List<Wall> getWalls() {
@@ -38,12 +34,21 @@ public class Project {
                 .collect(Collectors.toList());
     }
 
-    public void addWall(Wall wall) {
-        walls.add(wall);
+    public List<FurnitureObject> getFurnitureObjects() {
+        return floors.stream()
+                .flatMap(f -> f.getFurnitureObjects().stream())
+                .collect(Collectors.toList());
     }
 
-    public void removeWall(Wall wall) {
-        walls.remove(wall);
+    public List<WallObject> getWallObjects() {
+        return getWallObjects().stream()
+                .filter(obj -> obj instanceof WallObject)
+                .map(obj -> (WallObject) obj)
+                .collect(Collectors.toList());
+    }
+
+    public List<Floor> getFloors() {
+        return floors;
     }
 
     public void addFloor(Floor floor) {
@@ -54,46 +59,11 @@ public class Project {
         floors.remove(floor);
     }
 
-    public List<Floor> getFloors() {
-        return floors;
-    }
-
-    public List<Room> getRooms() {
-        return floors.stream()
-                .flatMap(f -> f.getRooms().stream())
-                .collect(Collectors.toList());
-    }
-
-    public void addRoom(Room room) {
-        rooms.add(room); // einfach übernehmen
-        walls.addAll(room.getWalls()); // ihre Wände werden _eigenständig_
-    }
-
-    public void removeRoom(Room room) {
-        rooms.remove(room);
-
-        for (Wall wall : room.getWalls()) {
-            if (!isWallUsedByOtherRooms(wall)) {
-                walls.remove(wall);
-            }
-        }
-    }
-
-    private boolean isWallUsedByOtherRooms(Wall wall) {
-        for (Room r : rooms) {
-            if (r.getWalls().contains(wall))
-                return true;
-        }
-        return false;
-    }
-
     public List<RuleViolation> validate() {
         List<RuleViolation> violations = new ArrayList<>();
-
         violations.addAll(new NoRoomOverlapRule().validate(this));
         violations.addAll(new NoWallOverlapRule().validate(this));
         violations.addAll(new NoFurnitureOverlapRule().validate(this));
-
         return violations;
     }
 
@@ -118,23 +88,7 @@ public class Project {
     }
 
     public double calculateArea() {
+        // Optional: total area from rooms/floors
         return 0;
     }
-
-    public List<FurnitureObject> getFurnitureObjects() {
-        return floors.stream()
-                .flatMap(f -> f.getFurnitureObjects().stream())
-                .collect(Collectors.toList());
-    }
-
-    public List<WallObject> getWallObjects() {
-        List<WallObject> result = new ArrayList<>();
-        for (PlanObject obj : planObjects) {
-            if (obj instanceof WallObject) {
-                result.add((WallObject) obj);
-            }
-        }
-        return result;
-    }
-
 }

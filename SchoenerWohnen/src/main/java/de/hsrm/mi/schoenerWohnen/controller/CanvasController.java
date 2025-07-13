@@ -167,7 +167,7 @@ public class CanvasController {
 
         Floor currentFloor = getCurrentFloor();
         if (currentFloor != null) {
-            currentFloor.addWall(wall);
+            mainController.commitWall(currentFloor, wall);
         }
 
         WallNode wn = new WallNode(wall, mainController);
@@ -186,7 +186,7 @@ public class CanvasController {
 
         Floor currentFloor = getCurrentFloor();
         if (currentFloor != null) {
-            currentFloor.addRoom(room);
+            mainController.commitRoom(currentFloor, room);
         }
 
         RoomNode rn = new RoomNode(room, mainController);
@@ -206,7 +206,7 @@ public class CanvasController {
         Floor floor = new Floor(floorName);
         floor.setLevel(nextLevel);
         floor.setPosition(x, y);
-        mainController.getCurrentProject().addFloor(floor);
+        mainController.commitFloor(floor);
 
         FloorNode floorNode = new FloorNode(floor);
         floorNode.setLayoutX(x);
@@ -220,7 +220,7 @@ public class CanvasController {
         return currentFloorIndex;
     }
 
-    private Floor getCurrentFloor() {
+    public Floor getCurrentFloor() {
         List<Floor> floors = mainController.getCurrentProject().getFloors();
         if (currentFloorIndex >= 0 && currentFloorIndex < floors.size()) {
             return floors.get(currentFloorIndex);
@@ -246,6 +246,7 @@ public class CanvasController {
         floorNode.setPrefSize(floor.getWidth(), floor.getHeight());
         canvas.getChildren().add(floorNode);
         canvas.registerNode(floorNode, floor);
+        canvas.setFloorName(floor.getName());
 
         // Rooms
         for (Room room : floor.getRooms()) {
@@ -296,6 +297,8 @@ public class CanvasController {
         floorNode.setLayoutY(newFloor.getY());
         canvas.getChildren().add(floorNode);
         canvas.registerNode(floorNode, newFloor);
+
+        canvas.setFloorName(newFloor.getName());
 
         if (toolBarController != null) {
             toolBarController.updateFloorNavigationButtons();
@@ -358,30 +361,38 @@ public class CanvasController {
 
     private void deleteNodeWithValidation(Node node) {
         Object model = canvas.getModelMap().get(node);
-
         Project project = mainController.getCurrentProject();
+        Floor floor = getCurrentFloor();
+
+        if (floor == null || model == null)
+            return;
+
+        boolean deleted = false;
 
         if (model instanceof FurnitureObject fo) {
-            project.getPlanObjects().remove(fo);
+            deleted = floor.getFurnitureObjects().remove(fo);
         } else if (model instanceof Room room) {
-            project.removeRoom(room);
+            deleted = floor.getRooms().remove(room);
+            floor.getWalls().removeAll(room.getWalls());
         } else if (model instanceof Wall wall) {
-            project.removeWall(wall);
-        } else {
-            return;
+            deleted = floor.getWalls().remove(wall);
         }
 
-        List<RuleViolation> violations = mainController.validateProject().stream()
-                .filter(v -> v.involves(model))
+        if (!deleted)
+            return;
+
+        List<RuleViolation> violations = project.validate().stream()
+                .filter(v -> v.getInvolvedObjects().contains(model))
                 .collect(Collectors.toList());
 
         if (!violations.isEmpty()) {
             if (model instanceof FurnitureObject fo) {
-                project.getPlanObjects().add(fo);
+                floor.getFurnitureObjects().add(fo);
             } else if (model instanceof Room room) {
-                project.addRoom(room);
+                floor.getRooms().add(room);
+                floor.getWalls().addAll(room.getWalls());
             } else if (model instanceof Wall wall) {
-                project.addWall(wall);
+                floor.getWalls().add(wall);
             }
 
             mainController.showViolations(violations);
@@ -447,7 +458,6 @@ public class CanvasController {
     }
 
     private void initDragAndDrop() {
-
         canvas.setOnDragOver((DragEvent ev) -> {
             Dragboard db = ev.getDragboard();
             if (db.hasString()) {
@@ -465,9 +475,16 @@ public class CanvasController {
             }
 
             String iconPath = db.getString();
+            Floor currentFloor = getCurrentFloor();
+            Project project = mainController.getCurrentProject();
+
+            if (currentFloor == null || project == null) {
+                ev.setDropCompleted(false);
+                ev.consume();
+                return;
+            }
 
             FurnitureCatalog.fromIcon(iconPath).ifPresentOrElse(meta -> {
-
                 Coordinate pos = new Coordinate((int) ev.getX(), (int) ev.getY());
                 FurnitureObject fo = new FurnitureObject(
                         meta.planPath(),
@@ -476,24 +493,20 @@ public class CanvasController {
                         meta.stackable(),
                         pos);
 
-                Project project = mainController.getProjectService().getCurrentProject();
-                // project.getPlanObjects().add(fo); // erst mal hinzufügen
-                Floor currentFloor = getCurrentFloor();
-                if (currentFloor != null) {
-                    currentFloor.addFurniture(fo);
-                }
+                // Temporarily add to floor
+                mainController.commitFurniture(currentFloor, fo);
 
-                // Regel prüfen, bevor Möbel dargestellt wird
-                List<RuleViolation> violations = new NoFurnitureOverlapRule().validate(project);
+                // Validate the updated project
+                List<RuleViolation> violations = project.validate();
 
                 if (!violations.isEmpty()) {
-                    project.getPlanObjects().remove(fo); // ⚠️ wieder rausnehmen
-                    showViolations(violations); // anzeigen
+                    currentFloor.getFurnitureObjects().remove(fo); // rollback
+                    showViolations(violations);
                     ev.setDropCompleted(false);
                     return;
                 }
 
-                // Nur wenn alles okay ist – darstellen
+                // Add node to canvas
                 FurnitureNode node = new FurnitureNode(fo, mainController);
                 makeSelectable(node);
                 canvas.getChildren().add(node);
@@ -502,7 +515,7 @@ public class CanvasController {
                 ev.setDropCompleted(true);
 
             }, () -> {
-                System.err.println("⚠️  Kein Catalog-Eintrag für „" + iconPath + "“");
+                System.err.println("⚠️ Kein Catalog-Eintrag für „" + iconPath + "“");
                 ev.setDropCompleted(false);
             });
 

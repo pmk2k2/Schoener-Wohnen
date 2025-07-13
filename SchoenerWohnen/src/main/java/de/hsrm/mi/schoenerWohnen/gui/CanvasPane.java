@@ -4,6 +4,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 
 import java.util.*;
@@ -16,6 +17,7 @@ public class CanvasPane extends Pane {
 
     private double dragStartX, dragStartY;
     private double scrollStartHValue, scrollStartVValue;
+    private Label floorLabel;
 
     public CanvasPane() {
         setStyle("-fx-background-color: rgb(134, 134, 134);");
@@ -23,6 +25,12 @@ public class CanvasPane extends Pane {
 
         setOnMousePressed(this::handleMousePressed);
         setOnMouseDragged(this::handleMouseDragged);
+
+        this.floorLabel = new Label();
+        floorLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        floorLabel.setLayoutX(10);
+        floorLabel.setLayoutY(10);
+        getChildren().add(floorLabel);
     }
 
     public void setScrollPane(ScrollPane scrollPane) {
@@ -70,5 +78,9 @@ public class CanvasPane extends Pane {
 
     public void clearModelMap() {
         modelMap.clear();
+    }
+
+    public void setFloorName(String name) {
+        this.floorLabel.setText(name);
     }
 }

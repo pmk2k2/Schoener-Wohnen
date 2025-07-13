@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleEngine;
@@ -35,7 +36,8 @@ public class ProjectService {
 
     public void createNewProject(String name) {
         currentProject = new Project(name);
-        if (cmdMgr != null) cmdMgr.clearAll();
+        if (cmdMgr != null)
+            cmdMgr.clearAll();
         this.currentProject = new Project(name);
         this.cmdMgr = new CommandManager(20);
     }
@@ -68,7 +70,8 @@ public class ProjectService {
         } else {
             System.out.println("currentProject=0");
         }
-        if (currentProject == null) return;
+        if (currentProject == null)
+            return;
         path = Path.of("saves", currentProject.getName() + ".json");
         repo.save(currentProject, path);
     }
@@ -81,53 +84,56 @@ public class ProjectService {
     public List<RuleViolation> validate() {
         return (currentProject != null) ? ruleEngine.validate(currentProject) : List.of();
     }
-    
-
-
 
     public List<RuleViolation> validateNewRoom(Room room) {
-        return simulateAddThenValidate(() -> currentProject.getRooms().add(room), () -> currentProject.getRooms().remove(room));
+        return simulateAddThenValidate(() -> currentProject.getRooms().add(room),
+                () -> currentProject.getRooms().remove(room));
     }
 
     public List<RuleViolation> validateNewWall(Wall wall) {
-        return simulateAddThenValidate(() -> currentProject.getWalls().add(wall), () -> currentProject.getWalls().remove(wall));
+        return simulateAddThenValidate(() -> currentProject.getWalls().add(wall),
+                () -> currentProject.getWalls().remove(wall));
     }
 
     private List<RuleViolation> simulateAddThenValidate(Runnable addAction, Runnable removeAction) {
-        if (currentProject == null) return List.of();
+        if (currentProject == null)
+            return List.of();
         addAction.run();
         List<RuleViolation> result = ruleEngine.validate(currentProject);
         removeAction.run();
         return result;
     }
 
-    public void commitRoom(Room room) {
-        if (currentProject != null) currentProject.addRoom(room);
+    public void commitRoom(Floor floor, Room room) {
+        if (currentProject != null)
+            floor.addRoom(room);
     }
 
-    public void commitWall(Wall wall) {
-        if (currentProject != null) currentProject.addWall(wall);
+    public void commitWall(Floor floor, Wall wall) {
+        if (currentProject != null)
+            floor.addWall(wall);
     }
 
-    public List<RuleViolation> removeRoom(Room r) {
-        return safelyExecute(() -> currentProject.removeRoom(r));
+    public List<RuleViolation> removeRoom(Floor floor, Room r) {
+        return safelyExecute(() -> floor.removeRoom(r));
     }
 
-    public List<RuleViolation> removeWall(Wall w) {
-        return safelyExecute(() -> currentProject.removeWall(w));
+    public List<RuleViolation> removeWall(Floor floor, Wall w) {
+        return safelyExecute(() -> floor.removeWall(w));
     }
 
     private List<RuleViolation> safelyExecute(Runnable action) {
-        if (currentProject == null) return List.of();
+        if (currentProject == null)
+            return List.of();
         action.run();
         return ruleEngine.validate(currentProject);
     }
 
-
     private void replaceWallInRoom(Room room, Wall oldWall, Wall newWall) {
         List<Wall> walls = room.getWalls();
         int index = walls.indexOf(oldWall);
-        if (index >= 0) walls.set(index, newWall);
+        if (index >= 0)
+            walls.set(index, newWall);
     }
 
     private boolean isShared(Wall wall) {
@@ -139,17 +145,20 @@ public class ProjectService {
     private void removeWallIfUnused(Wall wall) {
         boolean used = currentProject.getRooms().stream()
                 .anyMatch(r -> r.getWalls().contains(wall));
-        if (!used) currentProject.getWalls().remove(wall);
+        if (!used)
+            currentProject.getWalls().remove(wall);
     }
 
     public void undo() {
-        if (cmdMgr != null) cmdMgr.undo();
+        if (cmdMgr != null)
+            cmdMgr.undo();
     }
 
     public void redo() {
-        if (cmdMgr != null) cmdMgr.redo();
+        if (cmdMgr != null)
+            cmdMgr.redo();
     }
-    
+
     public void execute(Command command) {
         cmdMgr.executeCommand(command);
     }
