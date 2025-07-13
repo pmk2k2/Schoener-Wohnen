@@ -34,4 +34,20 @@ public class Wall {
     public Wall clone() {
         return new Wall(startX, startY, endX, endY);
     }
+
+    public boolean isVertical() {
+    return Math.abs(getEndX() - getStartX()) < 1e-3;
+}
+
+    public boolean isHorizontal() {
+        return Math.abs(getEndY() - getStartY()) < 1e-3;
+    }
+
+    public double getLength() {
+        if (isHorizontal()) return endX - startX;
+        else if (isVertical()) return endY - startY;
+        else return 0;
+
+    }
+
 }

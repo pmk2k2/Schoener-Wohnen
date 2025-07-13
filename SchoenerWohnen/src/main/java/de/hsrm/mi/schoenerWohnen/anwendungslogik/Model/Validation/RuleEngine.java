@@ -21,6 +21,7 @@ public class RuleEngine {
     private void registerDefaultRules() {
         registerRule(new NoRoomOverlapRule());
         registerRule(new NoWallOverlapRule());
+        registerRule(new NoFurnitureOverlapRule());
 
     }
 

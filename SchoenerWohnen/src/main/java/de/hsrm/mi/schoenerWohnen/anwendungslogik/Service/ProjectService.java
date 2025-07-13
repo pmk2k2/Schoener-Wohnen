@@ -3,12 +3,15 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleEngine;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.persistence.FileProjectRepository;
 import de.hsrm.mi.schoenerWohnen.persistence.ProjectRepository;
 
@@ -93,6 +96,11 @@ public class ProjectService {
         return simulateAddThenValidate(() -> currentProject.getWalls().add(wall), () -> currentProject.getWalls().remove(wall));
     }
 
+    public List<RuleViolation> validateFurniture(PlanObject object) {
+        return simulateAddThenValidate(() -> currentProject.getPlanObjects().add(object), () -> currentProject.getPlanObjects().remove(object));
+
+    }
+
     private List<RuleViolation> simulateAddThenValidate(Runnable addAction, Runnable removeAction) {
         if (currentProject == null) return List.of();
         addAction.run();
@@ -124,24 +132,6 @@ public class ProjectService {
     }
 
 
-    private void replaceWallInRoom(Room room, Wall oldWall, Wall newWall) {
-        List<Wall> walls = room.getWalls();
-        int index = walls.indexOf(oldWall);
-        if (index >= 0) walls.set(index, newWall);
-    }
-
-    private boolean isShared(Wall wall) {
-        return currentProject.getRooms().stream()
-                .filter(r -> r.getWalls().contains(wall))
-                .count() > 1;
-    }
-
-    private void removeWallIfUnused(Wall wall) {
-        boolean used = currentProject.getRooms().stream()
-                .anyMatch(r -> r.getWalls().contains(wall));
-        if (!used) currentProject.getWalls().remove(wall);
-    }
-
     public void undo() {
         if (cmdMgr != null) cmdMgr.undo();
     }
@@ -153,4 +143,20 @@ public class ProjectService {
     public void execute(Command command) {
         cmdMgr.executeCommand(command);
     }
+
+    public void removePlanObject(PlanObject p) {
+        currentProject.getPlanObjects().removeIf(po -> po.getId().equals(p.getId()));
+    }
+
+    public List<WallObject> getWallObjectsOnWall(Wall wall) {
+        return getWallObjects().stream()
+            .filter(w -> wall.getId().equals(w.getWallId()))
+            .collect(Collectors.toList());
+    }
+
+    private List<WallObject> getWallObjects() {
+        return currentProject.getWallObjects();
+    }
+
+    
 }

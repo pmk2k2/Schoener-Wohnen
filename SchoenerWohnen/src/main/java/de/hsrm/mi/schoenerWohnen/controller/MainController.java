@@ -8,9 +8,12 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject.Type;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddWallCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveWallCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
@@ -78,12 +81,17 @@ public class MainController {
 
 
     public void commitFurniture(PlanObject furn) {
-        projectService.getCurrentProject().getPlanObjects().add(furn);
-    }
-    public void removeFurniture(PlanObject furn) {
-        projectService.getCurrentProject().getPlanObjects().remove(furn);
+        execute(new AddFurnitureCommand(projectService, furn));
+        
     }
 
+    public void removePlanObjekte(PlanObject furn) {
+        execute(new RemoveFurnitureCommand(projectService, furn));
+    }
+
+    public List<RuleViolation> validateFurniture(PlanObject object) {
+        return projectService.validateFurniture(object);
+    }
 
     public void execute(Command command) {
         projectService.execute(command);
@@ -118,6 +126,7 @@ public class MainController {
     }
 
 
+
     public Project getCurrentProject() {
         return projectService.getCurrentProject();
     }
@@ -126,4 +135,15 @@ public class MainController {
     public ProjectService getProjectService() {
        return projectService;
     }
+
+
+    public void refreshNode(PlanObject furniture) {
+       canvasController.getCanvas().refreshNode(furniture);
+    }
+
+
+    public void placeWallObject(Type type) {
+        canvasController.placeWallObject(type);
+    }
+    
 }

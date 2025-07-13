@@ -2,8 +2,10 @@ package de.hsrm.mi.schoenerWohnen.gui.comp;
 
 import java.util.List;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.ResizeRoomCommand;
@@ -13,6 +15,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 
 public class RoomNode extends Pane {
 
@@ -20,12 +23,11 @@ public class RoomNode extends Pane {
     private final MainController mainController;
     private final WallNode[] wn = new WallNode[4]; // N, E, S, W
     private final Circle[] handle = new Circle[4];
+    private final Rectangle background;
+
     private double dragStartX, dragStartY;
     double dx, dy;
     private boolean dragging = false;
-
-
-
     private double oldLeft, oldTop, oldRight, oldBottom;
 
 
@@ -33,6 +35,13 @@ public class RoomNode extends Pane {
         this.room = room;
         this.mainController = mainController;
         setPickOnBounds(false);
+
+        background = new Rectangle(room.getWidth(), room.getHeight());
+        background.setFill(Color.WHITE);
+        background.setStrokeWidth(1.0);
+        background.setMouseTransparent(true);
+        background.setLayoutX(room.getLeft());
+        background.setLayoutY(room.getTop());
 
         List<Wall> walls = room.getWalls();
         for (int i = 0; i < 4; i++) {
@@ -46,6 +55,7 @@ public class RoomNode extends Pane {
         syncHandlePositions();
         setHandlesVisible(false);
 
+        getChildren().add(background);
         getChildren().addAll(wn);
         getChildren().addAll(handle);
 
@@ -103,9 +113,6 @@ public class RoomNode extends Pane {
                     restoreRoomCoordinates();
                     syncWallsAndHandles();
                 } else {
-
-
-
                 // Command mit altem und neuem Rechteck ausführen
                 mainController.execute(
                   new ResizeRoomCommand(
@@ -133,45 +140,61 @@ public class RoomNode extends Pane {
 
             });
 
-        w.setOnMouseDragged(e -> {
-            dragging = true;             // Sobald hier einmal reinkommt, war es ein Drag
-            dx = e.getSceneX() - dragStartX;
-            dy = e.getSceneY() - dragStartY;
-            room.move(dx, dy);
-            syncWallsAndHandles();
-            dragStartX = e.getSceneX();
-            dragStartY = e.getSceneY();
-            e.consume();
-        });
-
-        w.setOnMouseReleased(e -> {
-            if (!dragging) {
-                // war kein Drag, nur ein Klick → nix tun
-                e.consume();
-                return;
-            }
-
-            // 1) Gesamtes Delta ermitteln
-            double totalDx = room.getLeft() - oldLeft;
-            double totalDy = room.getTop()  - oldTop;
-
-            if (!isRoomValid()) {
-                // reset
-                restoreRoomCoordinates();
+            w.setOnMouseDragged(e -> {
+                dragging = true;             // Sobald hier einmal reinkommt, war es ein Drag
+                dx = e.getSceneX() - dragStartX;
+                dy = e.getSceneY() - dragStartY;
+                room.move(dx, dy);
+                moveFurnitureInRoom(room, dx, dy); 
                 syncWallsAndHandles();
-            } else {
-                // echten Move-Command ausführen
-                mainController.execute(new MoveRoomCommand(
-                    mainController.getProjectService(),
-                    room,
-                    totalDx, totalDy
-                ));
-                syncWallsAndHandles();
+                dragStartX = e.getSceneX();
+                dragStartY = e.getSceneY();
                 e.consume();
+            });
 
-            }
-            e.consume();
-        });
+            w.setOnMouseReleased(e -> {
+                if (!dragging) {
+                    // war kein Drag, nur ein Klick → nix tun
+                    e.consume();
+                    return;
+                }
+
+                // 1) Gesamtes Delta ermitteln
+                double totalDx = room.getLeft() - oldLeft;
+                double totalDy = room.getTop()  - oldTop;
+
+                if (!isRoomValid()) {
+                    // reset
+                    restoreRoomCoordinates();
+                    syncWallsAndHandles();
+                } else {
+                    mainController.execute(new MoveRoomCommand(
+                        mainController.getProjectService(),
+                        room,
+                        totalDx, totalDy
+                    ));
+
+                    syncWallsAndHandles();
+                    e.consume();
+                }
+                
+            });
+        }
+    }
+
+    private void moveFurnitureInRoom(Room room, double dx, double dy) {
+        Project project = mainController.getProjectService().getCurrentProject();
+        List<FurnitureObject> furnitureList = project.getFurnitureInRoom(room);
+
+        for (FurnitureObject furniture : furnitureList) {
+            Coordinate pos = furniture.getPosition();
+            Coordinate newPos = new Coordinate(
+                pos.getX() + (int) dx,
+                pos.getY() + (int) dy
+            );
+            furniture.setPosition(newPos);
+
+            mainController.refreshNode(furniture);
         }
     }
 
@@ -182,6 +205,7 @@ public class RoomNode extends Pane {
         oldBottom = room.getBottom();
     }
 
+
     private void restoreRoomCoordinates() {
         room.resize(oldLeft, oldTop, oldRight, oldBottom);
     }
@@ -189,7 +213,7 @@ public class RoomNode extends Pane {
     private boolean isRoomValid() {
         var violations = mainController.validateRoom(room);
         if (!violations.isEmpty()) {
-            showViolations(violations);
+            mainController.showViolations(violations);
             return false;
         }
         return true;
@@ -198,6 +222,11 @@ public class RoomNode extends Pane {
     private void syncWallsAndHandles() {
         for (WallNode w : wn) w.syncWithModel();
         syncHandlePositions();
+
+        background.setLayoutX(room.getLeft());
+        background.setLayoutY(room.getTop());
+        background.setWidth(room.getWidth());
+        background.setHeight(room.getHeight());
     }
 
     public void refreshFromModel() {
@@ -213,21 +242,5 @@ public class RoomNode extends Pane {
     public WallNode[] getWallNodes() { return wn; }
     public Room getRoom() { return room; }
 
-    private void showViolations(List<RuleViolation> violations) {
-        if (violations.isEmpty()) return;
-
-        String msg = violations.stream()
-                .map(RuleViolation::getMessage)
-                .distinct()
-                .reduce("", (a, b) -> a + "\n - " + b);
-
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-            javafx.scene.control.Alert.AlertType.WARNING
-        );
-        alert.setTitle("Regelverletzung");
-        alert.setHeaderText("Ungültige Raumposition");
-        alert.setContentText(msg.trim());
-        alert.showAndWait();
-    }
 
 }

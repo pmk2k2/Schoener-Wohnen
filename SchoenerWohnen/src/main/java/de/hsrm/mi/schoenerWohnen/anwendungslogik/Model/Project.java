@@ -3,6 +3,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 
@@ -13,6 +14,7 @@ public class Project {
     private final List<Room> rooms;
     private final List<Wall> walls;
     private final List<PlanObject> planObjects = new ArrayList<>();
+    private final List<WallObject> wallObjects = new ArrayList<>();
 
 
 
@@ -109,4 +111,31 @@ public class Project {
     public double calculateArea() {
         return 0; 
     }
+
+    public List<FurnitureObject> getFurnitureObjects() {
+        List<FurnitureObject> result = new ArrayList<>();
+        for (PlanObject obj : planObjects) {
+            if (obj instanceof FurnitureObject) {
+                result.add((FurnitureObject) obj);
+            }
+        }
+        return result;
+    }
+    
+    public List<WallObject> getWallObjects() {
+        List<WallObject> result = new ArrayList<>();
+        for (PlanObject obj : planObjects) {
+            if (obj instanceof WallObject) {
+                result.add((WallObject) obj);
+            }
+        }
+        return result;
+    }
+
+    public List<FurnitureObject> getFurnitureInRoom(Room room) {
+        return getFurnitureObjects().stream()
+            .filter(f -> room.getId().equals(f.getRoomId()))
+            .collect(Collectors.toList());
+    }
+    
 }

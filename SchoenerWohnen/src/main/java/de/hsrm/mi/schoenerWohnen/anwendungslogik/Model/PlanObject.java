@@ -6,8 +6,8 @@ public abstract class PlanObject implements Cloneable{
     UUID id;  
     Coordinate position;
     String name;
-    int breite;
-    int laenge;
+    float breite;
+    float laenge;
     float rotation;
 
 
@@ -70,16 +70,16 @@ public abstract class PlanObject implements Cloneable{
         return breite;
     }
 
-    public void setBreite(int breite) {
-        this.breite = breite;
+    public void setBreite(float newW) {
+        this.breite = newW;
     }
 
     public float getLaenge() {
         return laenge;
     }
 
-    public void setLaenge(int länge) {
-        this.laenge = länge;
+    public void setLaenge(float newL) {
+        this.laenge = newL;
     }
 
     public float getRotation() {
@@ -90,17 +90,14 @@ public abstract class PlanObject implements Cloneable{
         this.rotation = rotation;
     }
 
-    @Override
-    public boolean equals(Object o) {
+    @Override public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PlanObject)) return false;
-        PlanObject that = (PlanObject) o;
-        return position.equals(that.position);
+        if (!(o instanceof PlanObject p)) return false;
+        return id.equals(p.id);
     }
+    
+    @Override public int hashCode() { return id.hashCode(); }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(position);
-    }
+
 
 }

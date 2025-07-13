@@ -1,56 +1,51 @@
 package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 
-
 import java.util.Map;
 import java.util.Optional;
 
+import javafx.scene.image.Image;
+
 public final class FurnitureCatalog {
 
-    /* --- reine Metadaten, plan-Pfad wird später berechnet --- */
-    public static record Meta(double scale,
-                              int widthCm,
-                              int lengthCm,
-                              boolean stackable) { }
+    /** stackable + индивидуальный масштаб */
+    public static record Meta(boolean stackable, double scale) { }
 
-    /* ⬇️  Schlüssel = Ordner (mit abschließendem Slash!)  */
+    /* ──────────────── СЮДА вносим желаемые коэффициенты ─────────────── */
     private static final Map<String, Meta> META = Map.of(
-        "/img/FurnitureObjektsPane/Stuhl/",       new Meta(0.01, 45, 45, false),
-        "/img/FurnitureObjektsPane/Sofa_Sessel/", new Meta(0.03, 180, 90, false),
-        "/img/FurnitureObjektsPane/Bett/",        new Meta(0.03, 160, 200, false)
+        //         ключ-папка                             stackable  scale
+        "/img/FurnitureObjektsPane/Stuhl/",        new Meta(false, 0.01), // 3 %
+        "/img/FurnitureObjektsPane/Sofa_Sessel/",  new Meta(false, 0.025),// 2.5 %
+        "/img/FurnitureObjektsPane/Bett/",         new Meta(false, 0.03)  // 2 %
     );
+    /* ─────────────────────────────────────────────────────────────────── */
 
-    /* interner Helfer – berechnet aus Icon-Pfad den Plan-Pfad */
+    /* иконка → картинка в плане */
     private static String toPlanPath(String iconPath) {
         return iconPath.replace("/FurnitureObjektsPane/", "/PlanObjektsImg/");
     }
 
-    /* öffentlich: alles fertig aufgelöst zurückgeben */
     public static Optional<Resolved> fromIcon(String iconPath) {
-
-        /* 1. Ordnerteil extrahieren */
-        int lastSlash = iconPath.lastIndexOf('/') + 1;      // behält Slash
+        int lastSlash = iconPath.lastIndexOf('/') + 1;
         if (lastSlash <= 0) return Optional.empty();
-        String dirKey = iconPath.substring(0, lastSlash);   // z.B. .../Stuhl/
+        String dirKey = iconPath.substring(0, lastSlash);
 
-        /* 2. Metadaten finden */
         Meta m = META.get(dirKey);
         if (m == null) return Optional.empty();
 
-        /* 3. fertig zusammensetzen */
+        /* загружаем PNG один раз, считаем итоговый размер */
+        Image img = new Image(FurnitureCatalog.class.getResourceAsStream(
+                                  toPlanPath(iconPath)));
+
+        int w = (int) Math.round(img.getWidth()  * m.scale());
+        int h = (int) Math.round(img.getHeight() * m.scale());
+
         return Optional.of(new Resolved(
-                toPlanPath(iconPath),
-                m.scale(),
-                m.widthCm(),
-                m.lengthCm(),
-                m.stackable()
-        ));
+            toPlanPath(iconPath), w, h, m.stackable()));
     }
 
-    /* fertig aufgelöste Struktur, die der CanvasController braucht */
     public static record Resolved(String planPath,
-                                  double scale,
-                                  int widthCm,
-                                  int lengthCm,
+                                  int widthPx,
+                                  int heightPx,
                                   boolean stackable) { }
 
     private FurnitureCatalog() {}

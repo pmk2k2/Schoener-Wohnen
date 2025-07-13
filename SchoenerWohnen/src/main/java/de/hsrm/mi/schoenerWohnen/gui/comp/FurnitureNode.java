@@ -1,58 +1,159 @@
 package de.hsrm.mi.schoenerWohnen.gui.comp;
 
+import java.util.List;
+
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
-import javafx.scene.Cursor;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 
+
 public class FurnitureNode extends Pane {
 
     /* ----------------------------------------------------------- */
     private final FurnitureObject model;
-    private final MainController  mainController;
     private final ImageView       view;
     private double dragStartX, dragStartY;
     private int    oldModelX,  oldModelY;
+    public final Button rotateButton = new javafx.scene.control.Button("↻");
+    private boolean rotatePointerDown;      // ① Merker
+    MainController mainController;
+
+
     /* ----------------------------------------------------------- */
 
     public FurnitureNode(FurnitureObject model,
-                         MainController mainController,
-                         double scale /* z. B. 0.25 */) {
-        this.model         = model;
+                     MainController mainController) {
+                        
         this.mainController = mainController;
+        this.model = model;
 
         Image img = new Image(getClass().getResourceAsStream(model.getName()));
         view = new ImageView(img);
-        view.setFitWidth (img.getWidth()  * scale);
+
+        double cmPerPixel = 1.0;                       
+        double scale      = (model.getBreite() / cmPerPixel) / img.getWidth();
+
+        view.setFitWidth(img.getWidth()  * scale);
         view.setFitHeight(img.getHeight() * scale);
 
         getChildren().add(view);
 
-        setPrefSize(view.getFitWidth(), view.getFitHeight());
+        // 🟢 Button-Stil und Position
+        rotateButton.setText("↻");
+        rotateButton.setStyle("-fx-background-color: white; -fx-border-color: gray; -fx-font-size: 14px;");
+        rotateButton.setVisible(false); // erst sichtbar bei Bedarf
+        rotateButton.setPickOnBounds(true); // wichtig
+        rotateButton.setMouseTransparent(false); // sicherheitshalber
+
+        rotateButton.addEventFilter(MouseEvent.MOUSE_PRESSED, ev -> {
+            rotatePointerDown = true;        // ② Klick startet
+        });
+        rotateButton.addEventFilter(MouseEvent.MOUSE_RELEASED, ev -> {
+            rotatePointerDown = false;       // ③ Klick beendet
+        });
+
+        rotateButton.setOnAction(ev -> {
+            // 1) Zustand sichern
+            float oldRot = model.getRotation();
+            float   oldW   = model.getBreite();
+            float   oldL   = model.getLaenge();
+            Coordinate oldPos = model.getPosition();
+
+            // 2) Neue Rotation berechnen
+            float newRot = (oldRot + 90) % 360;
+            model.setRotation(newRot);
+
+            // 3) Breite / Länge tauschen, falls Wechsel von quer ↔ hoch
+            boolean orientationChanged = (oldRot % 180) != (newRot % 180);
+            if (orientationChanged) {
+                model.setBreite(oldL);
+                model.setLaenge(oldW);
+            }
+
+            // 4) Mittelpunkt halten ⇒ neue linke obere Ecke berechnen
+            double cx = oldPos.getX() + oldW / 2.0;
+            double cy = oldPos.getY() + oldL / 2.0;
+            int newX = (int) Math.round(cx - model.getBreite() / 2.0);
+            int newY = (int) Math.round(cy - model.getLaenge() / 2.0);
+            model.setPosition(new Coordinate(newX, newY));
+
+            // 5) Validierung
+            List<RuleViolation> v = mainController.validateFurniture(model);
+            if (!v.isEmpty()) {
+                // ↩️  Rollback – alles zurücksetzen
+                model.setRotation(oldRot);
+                model.setBreite(oldW);
+                model.setLaenge(oldL);
+                model.setPosition(oldPos);
+                refreshFromModel();
+                mainController.showViolations(v);
+                ev.consume();
+                return;
+            }
+
+            // 6) Undo/Redo erfassen (falls du ein Rotate-Command hast, sonst Move + Resize)
+            mainController.getProjectService().execute(
+                new MoveFurnitureCommand(
+                    mainController.getProjectService(),
+                    model,
+                    oldPos.getX(), oldPos.getY(),
+                    newX, newY
+                )
+            );
+
+            // 7) View und Pane-Größe an die neuen Maße anpassen
+            refreshFromModel();
+            showRotateButton(true); // Button sichtbar lassen
+            ev.consume();
+        });
+
+
+        // 🟢 Lege FurnitureNode größer an als das Bild, damit Platz für Button ist
+        double padding = 20; // extra Fläche für Button
+        double paneWidth = view.getFitWidth() + padding;
+        double paneHeight = view.getFitHeight() + padding;
+
+        setPrefSize(paneWidth, paneHeight);
+        setMinSize(paneWidth, paneHeight);
+        setMaxSize(paneWidth, paneHeight);
+
+
+        // 📌 Button rechts oben positionieren, sichtbar innerhalb des Panes
+        rotateButton.setLayoutX(paneWidth - 25); // Abstand von rechts
+        rotateButton.setLayoutY(5);              // Abstand von oben
+
+        getChildren().add(rotateButton);
+        rotateButton.toFront(); // falls andere Elemente ihn überdecken
+
         setPickOnBounds(true);
+        setRotate(model.getRotation());
 
         relocate(model.getPosition().getX(), model.getPosition().getY());
 
         enableDrag();
-    }
+            }
 
-    /** Convenience-Konstruktor mit Default-Scale 20 % */
-    public FurnitureNode(FurnitureObject model, MainController mc) {
-        this(model, mc, 0.20);
+    public void showRotateButton(boolean show) {
+        rotateButton.setVisible(show);
     }
 
     /* ------------------------------------------------------------------ */
     private void enableDrag() {
-        setCursor(Cursor.MOVE);
-
-        /* 1) Start – alte Werte puffern */
+        
+        
         addEventHandler(MouseEvent.MOUSE_PRESSED, ev -> {
+            if (fromRotateButton(ev)) return;          // ← НЕ трогаем события кнопки
             if (!ev.isPrimaryButtonDown()) return;
+        
             dragStartX = ev.getSceneX();
             dragStartY = ev.getSceneY();
             oldModelX  = model.getPosition().getX();
@@ -60,9 +161,9 @@ public class FurnitureNode extends Pane {
             toFront();
             ev.consume();
         });
-
-        /* 2) Preview – verschieben per translate */
+        
         addEventHandler(MouseEvent.MOUSE_DRAGGED, ev -> {
+            if (fromRotateButton(ev)) return;
             double dx = ev.getSceneX() - dragStartX;
             double dy = ev.getSceneY() - dragStartY;
             setTranslateX(getTranslateX() + dx);
@@ -71,37 +172,55 @@ public class FurnitureNode extends Pane {
             dragStartY = ev.getSceneY();
             ev.consume();
         });
-
-        /* 3) Loslassen – Modell aktualisieren und Command anlegen */
+        
         addEventHandler(MouseEvent.MOUSE_RELEASED, ev -> {
-            double dx = getTranslateX();
-            double dy = getTranslateY();
+            if (fromRotateButton(ev)) return;
+
+            int dx = (int) Math.round(getTranslateX());
+            int dy = (int) Math.round(getTranslateY());
             if (dx == 0 && dy == 0) return;
 
-            int newX = oldModelX + (int)Math.round(dx);
-            int newY = oldModelY + (int)Math.round(dy);
+            int newX = oldModelX + dx;
+            int newY = oldModelY + dy;
 
-            // ⚡️  Sofort ins Modell setzen:
+            Coordinate oldPos = model.getPosition();
             model.setPosition(new Coordinate(newX, newY));
 
-            // ⚡️  Command für Undo/Redo
-            MoveFurnitureCommand cmd = new MoveFurnitureCommand(
-                mainController.getProjectService(),
-                model,
-                oldModelX, oldModelY,
-                newX,      newY
-            );
-            // führen Sie cmd.execute() direkt aus, falls Ihr Controller das nicht tut:
-            cmd.execute();
-            mainController.execute(cmd);  // oder mainController.execute(cmd);
+            List<RuleViolation> v = isFurnitureValid();
+                if (!v.isEmpty()) {
+                    model.setPosition(oldPos);
+                    setTranslateX(0);
+                    setTranslateY(0);
+                    refreshFromModel();
+                    mainController.showViolations(v);
+                    return;
+                }
 
-            // Reset und View aktualisieren
+            // ✅ Änderungen übernehmen
+            mainController.getProjectService().execute(new MoveFurnitureCommand(
+                mainController.getProjectService(), model,
+                oldPos.getX(), oldPos.getY(), newX, newY
+            ));
+            
+            // 6) UI-Translation zurücksetzen und Ansicht aktualisieren
             setTranslateX(0);
             setTranslateY(0);
             refreshFromModel();
-
             ev.consume();
         });
+        
+    }
+
+
+    /* вспомогательная проверка */
+    private boolean fromRotateButton(MouseEvent ev) {
+        Node t = (Node) ev.getTarget();
+        // сам rotateButton или любой его потомок
+        while (t != null) {
+            if (t instanceof ButtonBase) return true;
+            t = t.getParent();
+        }
+        return false;
     }
 
     /* ------------------------------------------------------------------ */
@@ -112,4 +231,11 @@ public class FurnitureNode extends Pane {
     }
 
     public FurnitureObject getModel() { return model; }
+    public boolean isRotatePointerDown() { return rotatePointerDown; }
+
+
+    private List<RuleViolation> isFurnitureValid() {
+        var violations = mainController.validateFurniture(model);
+        return violations;
+    }
 }

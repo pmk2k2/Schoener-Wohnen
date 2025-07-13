@@ -23,13 +23,12 @@ public class MoveFurnitureCommand implements Command {
         this.to             = new Coordinate(newX,  newY);
     }
 
-    @Override public void execute() {}
+    @Override public void execute() {    furniture.setPosition(to);
+}
     @Override public void undo()    { furniture.setPosition(from); }
 
     @Override
     public void redo() {
-        furniture.setPosition(to);
+        execute();
     }
-
-    /* optional redo() → einfach again execute() */
 }
