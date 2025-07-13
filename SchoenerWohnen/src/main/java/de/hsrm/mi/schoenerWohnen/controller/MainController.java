@@ -8,6 +8,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject.Type;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddRoomCommand;
@@ -84,7 +85,7 @@ public class MainController {
         
     }
 
-    public void removeFurniture(PlanObject furn) {
+    public void removePlanObjekte(PlanObject furn) {
         execute(new RemoveFurnitureCommand(projectService, furn));
     }
 
@@ -125,6 +126,7 @@ public class MainController {
     }
 
 
+
     public Project getCurrentProject() {
         return projectService.getCurrentProject();
     }
@@ -133,4 +135,15 @@ public class MainController {
     public ProjectService getProjectService() {
        return projectService;
     }
+
+
+    public void refreshNode(PlanObject furniture) {
+       canvasController.getCanvas().refreshNode(furniture);
+    }
+
+
+    public void placeWallObject(Type type) {
+        canvasController.placeWallObject(type);
+    }
+    
 }

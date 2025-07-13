@@ -3,6 +3,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 
@@ -13,6 +14,7 @@ public class Project {
     private final List<Room> rooms;
     private final List<Wall> walls;
     private final List<PlanObject> planObjects = new ArrayList<>();
+    private final List<WallObject> wallObjects = new ArrayList<>();
 
 
 
@@ -128,6 +130,12 @@ public class Project {
             }
         }
         return result;
+    }
+
+    public List<FurnitureObject> getFurnitureInRoom(Room room) {
+        return getFurnitureObjects().stream()
+            .filter(f -> room.getId().equals(f.getRoomId()))
+            .collect(Collectors.toList());
     }
     
 }

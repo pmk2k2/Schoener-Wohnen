@@ -12,16 +12,18 @@ public class ToolBarController {
     private final Runnable toggleFurniturePane;
     private final Consumer<ToolType> currentToolSetter;
     private final Runnable onDeleteSelected;
+    private final MainController mainController;
 
     public ToolBarController(
             ToolBarPane view,
             Consumer<ToolType> currentToolSetter,
             Runnable onDeleteSelected,
-            Runnable toggleFurniturePane) {
+            Runnable toggleFurniturePane, MainController mainController) {
         this.view = view;
         this.currentToolSetter = currentToolSetter;
         this.onDeleteSelected = onDeleteSelected;
         this.toggleFurniturePane = toggleFurniturePane;
+        this.mainController = mainController;
 
         initListeners();
     }
@@ -52,9 +54,21 @@ public class ToolBarController {
             currentToolSetter.accept(ToolType.FLOOR);
         });
 
-        view.doorButton.setOnAction(e -> view.wallDropdownButton.setText("🚪 >"));
-        view.windowButton.setOnAction(e -> view.wallDropdownButton.setText("⊞ >"));
-        view.socketButton.setOnAction(e -> view.wallDropdownButton.setText("🔌 >"));
+        view.doorButton.setOnAction(e -> {
+            view.wallDropdownButton.setText("🚪 >");
+             currentToolSetter.accept(ToolType.DOOR);
+        });
+
+        view.windowButton.setOnAction(e -> {
+            view.wallDropdownButton.setText("⊞ >");
+             currentToolSetter.accept(ToolType.WINDOW);
+        });
+
+        view.socketButton.setOnAction(e -> {
+            view.wallDropdownButton.setText("🔌 >");
+             currentToolSetter.accept(ToolType.SOCKET);
+        });
+
 
         view.furnitureButton.setOnAction(e -> toggleFurniturePane.run());
     }

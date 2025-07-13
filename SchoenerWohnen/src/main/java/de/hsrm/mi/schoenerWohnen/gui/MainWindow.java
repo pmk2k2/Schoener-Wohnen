@@ -44,7 +44,7 @@ public class MainWindow extends Application {
                 toolBarPane,
                 canvasController::setTool,
                 null,
-                this::toggleFurniturePane);
+                this::toggleFurniturePane, mainController);
 
         mainController.setCanvasController(canvasController);
 

@@ -1,12 +1,16 @@
 package de.hsrm.mi.schoenerWohnen.gui;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
+import de.hsrm.mi.schoenerWohnen.gui.comp.FurnitureNode;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
-import javafx.scene.control.ScrollPane;
-
-import java.util.*;
 
 public class CanvasPane extends Pane {
 
@@ -71,4 +75,21 @@ public class CanvasPane extends Pane {
     public void clearModelMap() {
         modelMap.clear();
     }
+
+    public void refreshNode(PlanObject obj) {
+        Node node = getNodeFor(obj);
+        if (node instanceof FurnitureNode fn) {
+            fn.refreshFromModel();
+        }
+    }
+
+    public Node getNodeFor(Object model) {
+        for (Map.Entry<Node, Object> entry : modelMap.entrySet()) {
+            if (entry.getValue() == model) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+    
 }

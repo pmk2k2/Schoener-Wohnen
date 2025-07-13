@@ -11,11 +11,13 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.FurnitureCatalog;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FurnitureNode;
 import de.hsrm.mi.schoenerWohnen.gui.comp.RoomNode;
 import de.hsrm.mi.schoenerWohnen.gui.comp.WallNode;
+import de.hsrm.mi.schoenerWohnen.gui.comp.WallObjectNode;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -29,12 +31,16 @@ import javafx.scene.shape.Rectangle;
 
 public class CanvasController {
 
-    public enum ToolType { NONE, SELECT, DELETE, WALL, ROOM, FLOOR, HAND }
+    public enum ToolType { NONE, SELECT, DELETE, WALL, ROOM, FLOOR, HAND, DOOR, WINDOW, SOCKET }
 
     private CanvasPane canvas;
+    
+
     private final MainController mainController;
     private ToolType currentTool = ToolType.NONE;
     private Node selectedNode;
+    private WallObject.Type pendingWallObjectType = null;
+
 
     /* -------------------------------------------------------------- */
 
@@ -55,7 +61,10 @@ public class CanvasController {
     }
 
     /* -------------------------------------------------------------- */
-
+    public CanvasPane getCanvas() {
+            return canvas;
+        }
+        
     public void setTool(ToolType tool) {
         this.currentTool = tool;
         canvas.setCursor(tool == ToolType.HAND ? Cursor.HAND : Cursor.DEFAULT);
@@ -65,24 +74,81 @@ public class CanvasController {
     /* -------------------------------------------------------------- */
 
     private void onCanvasMouseClicked(MouseEvent e) {
-        if (isEventOnButton(e)) return;     // Sicherheits-Check
+        if (isEventOnButton(e)) return;
 
         Node tgt = (Node) e.getTarget();
         double x = e.getX(), y = e.getY();
 
-        if (tgt == canvas) {
-            switch (currentTool) {
-                case SELECT -> clearSelection();
-                case WALL   -> addWall(x, y);
-                case ROOM   -> addRoom((int) x, (int) y);
-                case FLOOR  -> addFloor(x, y);
-                default     -> {}
-            }
+        if (isWallObjectTool(currentTool)) {
+            handleWallObjectClick(tgt, x, y);
+        } else if (tgt == canvas) {
+            handleCanvasClick(x, y);
         } else {
             handleNodeClick(tgt);
         }
+
         e.consume();
     }
+
+    private boolean isWallObjectTool(ToolType tool) {
+        return tool == ToolType.DOOR || tool == ToolType.WINDOW || tool == ToolType.SOCKET;
+    }
+
+    private void handleCanvasClick(double x, double y) {
+        switch (currentTool) {
+            case SELECT -> clearSelection();
+            case WALL   -> addWall(x, y);
+            case ROOM   -> addRoom((int) x, (int) y);
+            case FLOOR  -> addFloor(x, y);
+            default     -> {}
+        }
+    }
+
+    private void handleWallObjectClick(Node tgt, double x, double y) {
+        WallNode wallNode = findWallNode(tgt);
+        if (wallNode == null) {
+            showError("Bitte auf eine Wand klicken, um ein Wandobjekt zu platzieren.");
+            return;
+        }
+
+        Wall wall = wallNode.getWall();
+
+        if (currentTool == ToolType.SOCKET) {
+            showComingSoon();
+            return;
+        }
+
+        WallObject.Type type = switch (currentTool) {
+            case DOOR -> WallObject.Type.DOOR;
+            case WINDOW -> WallObject.Type.WINDOW;
+            default -> null;
+        };
+
+        if (type == null) return;
+
+        double offset = computeOffsetAlongWall(wall, x, y);
+        WallObject obj = new WallObject("Wandobjekt", 60, new Coordinate((int) x, (int) y), type);
+        obj.setWallId(wall.getId());
+        obj.setWall(wall);               // <<< DAS FEHLTE
+        obj.setOffset(offset); 
+
+        mainController.commitFurniture(obj);
+        if (!validateAndShow(obj)) {
+            mainController.removePlanObjekte(obj);
+            return;
+        }
+
+        WallObjectNode node = new WallObjectNode(obj, mainController);
+        makeSelectable(node);
+        canvas.getChildren().add(node);
+        canvas.registerNode(node, obj);
+        
+    }
+
+
+
+
+
 
     /* -------------------------------------------------------------- */
     // Auswahl-/Lösch-Routing --------------------------------------------------
@@ -91,7 +157,11 @@ public class CanvasController {
         Node original = node;
         Node p = node;
 
-        if (!(node instanceof RoomNode) && !(node instanceof WallNode) && !(node instanceof FurnitureNode)) {
+        if (!(node instanceof RoomNode) &&
+            !(node instanceof WallNode) &&
+            !(node instanceof FurnitureNode) &&
+            !(node instanceof WallObjectNode)) {
+
             // Room suchen
             p = node;
             while (p != null && p != canvas && !(p instanceof RoomNode)) p = p.getParent();
@@ -103,8 +173,13 @@ public class CanvasController {
                     // Furniture suchen
                     p = original;
                     while (p != null && p != canvas && !(p instanceof FurnitureNode)) p = p.getParent();
-                    if (p instanceof FurnitureNode) node = p;
-                    else node = original; // fallback
+                    if (p instanceof FurnitureNode) node = p; else {
+                        // WallObject suchen
+                        p = original;
+                        while (p != null && p != canvas && !(p instanceof WallObjectNode)) p = p.getParent();
+                        if (p instanceof WallObjectNode) node = p;
+                        else node = original; // fallback
+                    }
                 }
             }
         }
@@ -200,7 +275,13 @@ public class CanvasController {
 
         /* ---------- Möbel ---------- */
         if (model instanceof FurnitureObject fo) {
-            mainController.removeFurniture(fo);
+            mainController.removePlanObjekte(fo);
+            canvas.deleteNode(node);
+            return;
+        }
+
+        if (model instanceof WallObject wo) {
+            mainController.removePlanObjekte(wo);  // Wird genauso behandelt wie Möbel
             canvas.deleteNode(node);
             return;
         }
@@ -294,9 +375,12 @@ public class CanvasController {
                         meta.planPath(), meta.widthPx(), meta.heightPx(),
                         meta.stackable(), pos);
 
+                Room containingRoom = findRoomFor(fo.getPosition());
+                fo.setRoomId(containingRoom != null ? containingRoom.getId() : null);
+
                 mainController.commitFurniture(fo);
                 if (!validateAndShow(fo)) {
-                    mainController.removeFurniture(fo); 
+                    mainController.removePlanObjekte(fo); 
                     return;
                 }
 
@@ -367,5 +451,69 @@ public class CanvasController {
             }
         }
     }
+
+    public Room findRoomFor(Coordinate pos) {
+        double x = pos.getX();
+        double y = pos.getY();
+
+        for (Room room : mainController.getProjectService().getCurrentProject().getRooms()) {
+            if (x >= room.getLeft() && x <= room.getRight()
+            && y >= room.getTop()  && y <= room.getBottom()) {
+                return room;
+            }
+        }
+        return null; // если ни одна комната не подходит
+    }
+
+
+    public void placeWallObject(WallObject.Type type) {
+        pendingWallObjectType = type;
+        setTool(ToolType.NONE); // damit kein Konflikt mit z.B. SELECT
+        canvas.setCursor(Cursor.CROSSHAIR); // Zeigt: Benutzer soll jetzt klicken
+    }
+
+
+    private double computeOffsetAlongWall(Wall wall, double x, double y) {
+        double x1 = wall.getStartX();
+        double y1 = wall.getStartY();
+        double x2 = wall.getEndX();
+        double y2 = wall.getEndY();
+
+        double dx = x2 - x1;
+        double dy = y2 - y1;
+
+        double px = x - x1;
+        double py = y - y1;
+
+        double wallLength = Math.hypot(dx, dy);
+        if (wallLength == 0) return 0;
+
+        return (px * dx + py * dy) / wallLength;
+    }
+
+    private WallNode findWallNode(Node node) {
+        while (node != null && node != canvas) {
+            if (node instanceof WallNode wn) return wn;
+            node = node.getParent();
+        }
+        return null;
+    }
+
+    private void showComingSoon() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("In Arbeit");
+        alert.setHeaderText(null);
+        alert.setContentText("🔌 Steckdosen können bald platziert werden.");
+        alert.showAndWait();
+    }
+
+    private void showError(String msg) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Fehler");
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+
 
 }

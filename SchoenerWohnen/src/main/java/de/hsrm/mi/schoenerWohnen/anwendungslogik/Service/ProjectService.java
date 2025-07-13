@@ -3,6 +3,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
@@ -10,6 +11,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleEngine;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.persistence.FileProjectRepository;
 import de.hsrm.mi.schoenerWohnen.persistence.ProjectRepository;
 
@@ -144,6 +146,16 @@ public class ProjectService {
 
     public void removePlanObject(PlanObject p) {
         currentProject.getPlanObjects().removeIf(po -> po.getId().equals(p.getId()));
+    }
+
+    public List<WallObject> getWallObjectsOnWall(Wall wall) {
+        return getWallObjects().stream()
+            .filter(w -> wall.getId().equals(w.getWallId()))
+            .collect(Collectors.toList());
+    }
+
+    private List<WallObject> getWallObjects() {
+        return currentProject.getWallObjects();
     }
 
     
