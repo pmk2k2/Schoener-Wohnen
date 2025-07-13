@@ -88,10 +88,26 @@ public class ProjectService {
     }
     
 
-
-
     public List<RuleViolation> validateNewRoom(Room room) {
-        return simulateAddThenValidate(() -> currentProject.getRooms().add(room), () -> currentProject.getRooms().remove(room));
+        return simulateAddThenValidate(() -> currentProject.addRoom(room), () -> currentProject.removeRoom(room));
+    }
+
+    public List<RuleViolation> validateNewRoom(Room room, @Nullable Floor floor) {
+        return simulateAddThenValidate(
+            () -> {
+                if (floor == null) {
+                   currentProject.addRoom(room);
+               } else {
+                   floor.addRoom(room);
+               }
+           },
+           () -> {
+               if (floor == null) {
+                   currentProject.removeRoom(room);
+               } else {
+                   floor.removeRoom(room);
+               }
+            });
     }
 
     public List<RuleViolation> validateNewWall(Wall wall) {
@@ -106,12 +122,17 @@ public class ProjectService {
 
         return simulateAddThenValidate(
             () -> {
-                if (host != null) host.addPlanObject(obj);
+                if (host != null) {
+                    host.addPlanObject(obj); 
+                } 
             },
             () -> {
-                if (host != null) host.removePlanObject(obj);
+                if (host != null) {
+                    host.removePlanObject(obj);
+                }
             });
     }
+
 
     public List<RuleViolation> validateFloor(Floor floor) {
         return simulateAddThenValidate(() -> currentProject.getFloors().add(floor), () -> currentProject.getFloors().remove(floor));

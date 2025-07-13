@@ -77,7 +77,7 @@ public class ToolBarController {
 
 
 
-        /*view.prevFloorButton.setOnAction(e -> {
+        view.prevFloorButton.setOnAction(e -> {
             int current = canvasController.getCurrentFloorIndex();
             canvasController.showFloor(current - 1);
             updateFloorNavigationButtons();
@@ -87,15 +87,15 @@ public class ToolBarController {
             int current = canvasController.getCurrentFloorIndex();
             canvasController.showFloor(current + 1);
             updateFloorNavigationButtons();
-        });*/
+        });
     }
 
     public void updateFloorNavigationButtons() {
-        /*int total = mainController.getCurrentProject().getFloors().size();
+        int total = mainController.getCurrentProject().getFloors().size();
         int index = canvasController.getCurrentFloorIndex();
 
         view.setPrevFloorButtonEnabled(index > 0);
-        view.setNextFloorButtonEnabled(index < total - 1);*/
+        view.setNextFloorButtonEnabled(index < total - 1);
     }
 
 }

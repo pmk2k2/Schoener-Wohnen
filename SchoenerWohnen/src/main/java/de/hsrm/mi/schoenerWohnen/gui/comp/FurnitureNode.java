@@ -4,7 +4,10 @@ import java.util.List;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Nullable;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import javafx.scene.Node;
@@ -186,6 +189,18 @@ public class FurnitureNode extends Pane {
             Coordinate oldPos = model.getPosition();
             model.setPosition(new Coordinate(newX, newY));
 
+            Room oldRoom = findRoomFor(new Coordinate(oldModelX, oldModelY));
+            Room newRoom = findRoomFor(model.getPosition());
+
+            if (oldRoom != newRoom) {
+                if (oldRoom != null) oldRoom.removePlanObject(model); // aus altem Raum raus
+                if (newRoom != null) {
+                    newRoom.addPlanObject(model);                     // in neuen Raum rein
+                } else {
+                    model.setRoomId(null);                            // jetzt freistehend
+                }
+            }
+
             List<RuleViolation> v = isFurnitureValid();
                 if (!v.isEmpty()) {
                     model.setPosition(oldPos);
@@ -237,5 +252,19 @@ public class FurnitureNode extends Pane {
     private List<RuleViolation> isFurnitureValid() {
         var violations = mainController.validateFurniture(model);
         return violations;
+    }
+
+    private @Nullable Room findRoomFor(Coordinate pos) {  // kopiert aus CanvasCtrl
+        Project p = mainController.getProjectService().getCurrentProject();
+        if (p == null) return null;
+
+        double x = pos.getX(), y = pos.getY();
+        for (Room r : p.getRooms()) {
+            if (x >= r.getLeft() && x <= r.getRight()
+            && y >= r.getTop()  && y <= r.getBottom()) {
+                return r;
+            }
+        }
+        return null;   // kein Raum gefunden
     }
 }

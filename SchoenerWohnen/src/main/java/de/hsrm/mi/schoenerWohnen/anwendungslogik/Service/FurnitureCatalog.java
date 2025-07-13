@@ -12,7 +12,6 @@ public final class FurnitureCatalog {
 
     /* ──────────────── СЮДА вносим желаемые коэффициенты ─────────────── */
     private static final Map<String, Meta> META = Map.of(
-        //         ключ-папка                             stackable  scale
         "/img/FurnitureObjektsPane/Stuhl/",        new Meta(false, 0.01), // 3 %
         "/img/FurnitureObjektsPane/Sofa_Sessel/",  new Meta(false, 0.03),// 2.5 %
         "/img/FurnitureObjektsPane/Bett/",         new Meta(false, 0.03),  // 2 %

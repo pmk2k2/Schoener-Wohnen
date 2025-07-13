@@ -30,8 +30,8 @@ public class ToolBarPane extends Pane {
     public final ContextMenu grundrissMenu = new ContextMenu(etageButton, raumButton, wallButton);
     public final ContextMenu wallMenu = new ContextMenu(doorButton, windowButton, socketButton);
 
-    public final Button prevFloorButton = new Button("⬆ Etage");
-    public final Button nextFloorButton = new Button("⬇ Etage");
+    public final Button prevFloorButton = new Button("⬇ Etage");
+    public final Button nextFloorButton = new Button("⬆ Etage");
 
     public ToolBarPane() {
         this.getStyleClass().add("pane-style");

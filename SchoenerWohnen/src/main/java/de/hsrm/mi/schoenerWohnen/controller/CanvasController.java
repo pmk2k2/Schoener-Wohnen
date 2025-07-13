@@ -34,8 +34,6 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 
 public class CanvasController {
 
@@ -95,7 +93,7 @@ public class CanvasController {
         if (isWallObjectTool(currentTool)) {
             handleWallObjectClick(tgt, x, y);
         } else if (tgt == canvas || isInsideFloorNode(tgt)) {   // ← вместо instanceof FloorNode
-            handleCanvasClick(x, y);
+            handleCanvasClick(x, y, e);
         } else {
             handleNodeClick(tgt);
         }
@@ -107,9 +105,11 @@ public class CanvasController {
         return tool == ToolType.DOOR || tool == ToolType.WINDOW || tool == ToolType.SOCKET;
     }
 
-    private void handleCanvasClick(double x, double y) {
+    private void handleCanvasClick(double x, double y, MouseEvent e) {
+        Node tgt = (Node) e.getTarget();
         switch (currentTool) {
             case SELECT -> clearSelection();
+            case DELETE -> deleteNodeWithValidation(tgt);
             case WALL   -> addWall(x, y);
             case ROOM   -> addRoom((int) x, (int) y);
             case FLOOR  -> addFloor(x, y);
@@ -173,25 +173,43 @@ public class CanvasController {
         if (!(node instanceof RoomNode) &&
             !(node instanceof WallNode) &&
             !(node instanceof FurnitureNode) &&
-            !(node instanceof WallObjectNode)) {
-
-            // Room suchen
-            p = node;
-            while (p != null && p != canvas && !(p instanceof RoomNode)) p = p.getParent();
-            if (p instanceof RoomNode) node = p; else {
-                // Wall suchen
+            !(node instanceof WallObjectNode) &&
+            !(node instanceof FloorNode))             // ①  FloorNode ergänzen
+        {
+            /* ---------- Floor suchen ---------------------------------- */
+            p = original;
+            while (p != null && p != canvas && !(p instanceof FloorNode))
+                p = p.getParent();
+            if (p instanceof FloorNode)
+                node = p;                             // → Floor gefunden
+            else {
+                /* ---------- Room suchen -------------------------------- */
                 p = original;
-                while (p != null && p != canvas && !(p instanceof WallNode)) p = p.getParent();
-                if (p instanceof WallNode) node = p; else {
-                    // Furniture suchen
+                while (p != null && p != canvas && !(p instanceof RoomNode))
+                    p = p.getParent();
+                if (p instanceof RoomNode) node = p;
+                else {
+                    /* ---------- Wall suchen --------------------------- */
                     p = original;
-                    while (p != null && p != canvas && !(p instanceof FurnitureNode)) p = p.getParent();
-                    if (p instanceof FurnitureNode) node = p; else {
-                        // WallObject suchen
+                    while (p != null && p != canvas && !(p instanceof WallNode))
+                        p = p.getParent();
+                    if (p instanceof WallNode) node = p;
+                    else {
+                        /* ---------- Furniture suchen ----------------- */
                         p = original;
-                        while (p != null && p != canvas && !(p instanceof WallObjectNode)) p = p.getParent();
-                        if (p instanceof WallObjectNode) node = p;
-                        else node = original; // fallback
+                        while (p != null && p != canvas &&
+                            !(p instanceof FurnitureNode))
+                            p = p.getParent();
+                        if (p instanceof FurnitureNode) node = p;
+                        else {
+                            /* ---------- WallObject suchen ------------ */
+                            p = original;
+                            while (p != null && p != canvas &&
+                                !(p instanceof WallObjectNode))
+                                p = p.getParent();
+                            if (p instanceof WallObjectNode) node = p;
+                            else node = original;      // fallback
+                        }
                     }
                 }
             }
@@ -203,6 +221,7 @@ public class CanvasController {
             default     -> {}
         }
     }
+
 
     /* -------------------------------------------------------------- */
     // Erstellung neuer Elemente -------------------------------------------
@@ -221,26 +240,23 @@ public class CanvasController {
 
     private void addRoom(double x, double y) {
 
-        Project project   = mainController.getCurrentProject();
-        List<Floor> floors = project.getFloors();
-
-
-        Floor targetFloor = null;
-        for (Floor f : floors) {
-            if (x >= f.getLeft() && x <= f.getRight()
-            && y >= f.getTop()  && y <= f.getBottom()) {
-                targetFloor = f;
-                break;
-            }
-        }
-
+        Project project = mainController.getCurrentProject();
+        Floor   target  = project.getFloors().stream()
+                        .filter(f -> x >= f.getLeft() && x <= f.getRight()
+                                && y >= f.getTop()  && y <= f.getBottom())
+                        .findFirst()
+                        .orElse(null);
 
         Room room = new Room(new Coordinate((int) x, (int) y), 300, 200);
-        if (!validateAndShow(room)) return;
 
+        /* >>>   VALIDIEREN gegen Projekt + Etage   <<< */
+        if (!mainController.validateRoom(room, target).isEmpty()) {
+            mainController.showViolations(mainController.validateRoom(room, target));
+            return;
+        }
 
-        mainController.commitRoom(room, targetFloor);
-
+        /* jetzt endgültig einfügen */
+        mainController.commitRoom(room, target);
 
         RoomNode rn = new RoomNode(room, mainController);
         makeSelectable(rn);
@@ -468,6 +484,11 @@ public class CanvasController {
 
         /* ---------- Räume ---------- */
         if (model instanceof Room room) {
+            for (PlanObject po : new ArrayList<>(room.getPlanObjects())) {
+                room.removePlanObject(po);          // aus dem Raum
+                canvas.deleteNode(canvas.getNodeFor(po));   // GUI-Node weg
+            }
+
             project.removeRoom(room);                       // tentative remove
             List<RuleViolation> v = mainController.getProjectService().validate();
             if (!v.isEmpty()) {
@@ -475,7 +496,8 @@ public class CanvasController {
                 showViolations(v);
                 return;
             }
-            mainController.removeRoom(room);               // RemoveRoomCommand
+            
+            mainController.removeRoom(room);
             canvas.deleteNode(node);
             return;
         }
@@ -639,7 +661,6 @@ public class CanvasController {
         return false;
     }
 
-    public void setCanvasPane(CanvasPane canvas) { this.canvas = canvas; }
 
     /** Lädt alle Modell-Elemente des Projekts neu in die Canvas. */
     public void setProject(Project project) {
@@ -787,7 +808,6 @@ public class CanvasController {
         alert.showAndWait();
     }
 
-    /* ▀▀▀ добавьте хелпер ─────────────────────────────── */
     private boolean isInsideFloorNode(Node n) {
         while (n != null && n != canvas) {
             if (n instanceof FloorNode) return true;

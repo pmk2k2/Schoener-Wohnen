@@ -48,6 +48,9 @@ public class MainController {
 
 
 
+    public List<RuleViolation> validateRoom(Room room, Floor target) {
+        return projectService.validateNewRoom(room, target);
+    }
     public List<RuleViolation> validateRoom(Room room) {
         return projectService.validateNewRoom(room);
     }
@@ -198,4 +201,5 @@ public class MainController {
             canvasController.showFloor(canvasController.getCurrentFloorIndex());
         }
     }
+
 }
