@@ -43,7 +43,6 @@ public class NoFurnitureOverlapRule implements Rule {
                 }
             }
 
-            // 1b – полностью ли внутри какой-то комнаты
             if (!isInsideAnyRoom(f, rooms)) {
                 violations.add(new RuleViolation(
                     "Möbelobjekt befindet sich außerhalb eines Raums", f));
@@ -70,7 +69,6 @@ public class NoFurnitureOverlapRule implements Rule {
         return violations;
     }
 
-    /* ---------- вспомогательные методы остались прежними ---------- */
 
     private boolean isInsideAnyRoom(FurnitureObject f, List<Room> rooms) {
         double fx1 = f.getPosition().getX();

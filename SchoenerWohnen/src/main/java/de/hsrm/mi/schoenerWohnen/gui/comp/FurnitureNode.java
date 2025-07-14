@@ -7,8 +7,8 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Nullable;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveFurnitureCommand;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Nullable;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -192,24 +192,40 @@ public class FurnitureNode extends Pane {
             Room oldRoom = findRoomFor(new Coordinate(oldModelX, oldModelY));
             Room newRoom = findRoomFor(model.getPosition());
 
+
+            if (newRoom == null) {
+                model.setPosition(oldPos);
+                setTranslateX(0); setTranslateY(0);
+                refreshFromModel();
+                mainController.showViolations(
+                    List.of(new RuleViolation("Möbel muss in einem Raum liegen", model))
+                );
+                return;
+            }
+
             if (oldRoom != newRoom) {
-                if (oldRoom != null) oldRoom.removePlanObject(model); // aus altem Raum raus
-                if (newRoom != null) {
-                    newRoom.addPlanObject(model);                     // in neuen Raum rein
-                } else {
-                    model.setRoomId(null);                            // jetzt freistehend
-                }
+                if (oldRoom != null) oldRoom.removePlanObject(model);
+                if (newRoom != null) newRoom.addPlanObject(model);
+                else                  model.setRoomId(null);
             }
 
             List<RuleViolation> v = isFurnitureValid();
-                if (!v.isEmpty()) {
-                    model.setPosition(oldPos);
-                    setTranslateX(0);
-                    setTranslateY(0);
-                    refreshFromModel();
-                    mainController.showViolations(v);
-                    return;
-                }
+            if (!v.isEmpty()) {
+                /*  ▼▼  vollständiger Roll-back  ▼▼  */
+                model.setPosition(oldPos);
+
+                /* ---   Zuordnung zurückstellen   --- */          // NEW
+                if (oldRoom != newRoom) {                          // NEW
+                    if (newRoom != null) newRoom.removePlanObject(model);
+                    if (oldRoom != null) oldRoom.addPlanObject(model);
+                    else                 model.setRoomId(null);
+                }                                                  // NEW
+
+                setTranslateX(0); setTranslateY(0);
+                refreshFromModel();
+                mainController.showViolations(v);
+                return;
+            }
 
             // ✅ Änderungen übernehmen
             mainController.getProjectService().execute(new MoveFurnitureCommand(

@@ -1,6 +1,7 @@
 package de.hsrm.mi.schoenerWohnen.anwendungslogik.Service;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -119,19 +120,22 @@ public class ProjectService {
         if (currentProject == null) return List.of();
 
         Room host = findRoom(obj.getRoomId());
+        if(host == null) {
+            List<RuleViolation> v = new ArrayList<>();
+             v.add(new RuleViolation("Möbel muss in einem Raum platziert sein", obj));
+             return v;
+        }
+
+
+        boolean alreadyInside = host.getPlanObjects().contains(obj);
 
         return simulateAddThenValidate(
-            () -> {
-                if (host != null) {
-                    host.addPlanObject(obj); 
-                } 
-            },
-            () -> {
-                if (host != null) {
-                    host.removePlanObject(obj);
-                }
-            });
+            () -> { if (!alreadyInside) host.addPlanObject(obj); },
+            () -> { if (!alreadyInside) host.removePlanObject(obj); });
     }
+
+
+
 
 
     public List<RuleViolation> validateFloor(Floor floor) {

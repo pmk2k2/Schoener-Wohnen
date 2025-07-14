@@ -13,6 +13,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCascadeCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.FurnitureCatalog;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FloorNode;
@@ -484,21 +485,21 @@ public class CanvasController {
 
         /* ---------- Räume ---------- */
         if (model instanceof Room room) {
-            for (PlanObject po : new ArrayList<>(room.getPlanObjects())) {
-                room.removePlanObject(po);          // aus dem Raum
-                canvas.deleteNode(canvas.getNodeFor(po));   // GUI-Node weg
+
+            
+            for (PlanObject po : room.getPlanObjects()) {
+                Node n = canvas.getNodeFor(po);
+                if (n != null) canvas.deleteNode(n);
             }
 
-            project.removeRoom(room);                       // tentative remove
-            List<RuleViolation> v = mainController.getProjectService().validate();
-            if (!v.isEmpty()) {
-                project.addRoom(room);                      // rollback
-                showViolations(v);
-                return;
-            }
+            canvas.deleteNode(node);  // RoomNode weg
             
-            mainController.removeRoom(room);
-            canvas.deleteNode(node);
+            /* Statt vieler Einzel-Commands ⇒ EIN Composite-Command */
+            mainController.execute(
+                new RemoveRoomCascadeCommand(
+                    mainController.getProjectService(), room
+                )
+            );
             return;
         }
 
@@ -625,13 +626,19 @@ public class CanvasController {
                         meta.stackable(), pos);
 
                 Room containingRoom = findRoomFor(fo.getPosition());
-                
-                   
 
-                mainController.commitFurniture(fo, containingRoom);
-                if (!validateAndShow(fo)) {
-                    mainController.removePlanObjekte(fo); 
-                    return;
+                if (containingRoom != null) {
+                    mainController.commitFurniture(fo, containingRoom);
+
+                    if (!validateAndShow(fo)) {                   // (← schlägt praktisch nie fehl,
+                        mainController.removePlanObjekte(fo);     //    weil host != null)
+                        return;
+                    }
+                    mainController.getProjectService().getCurrentProject().addPlanObject(fo, containingRoom); 
+                } else {
+                    // direkte Regel-Prüfung → Hinweis liefern, Objekt verwerfen
+                    validateAndShow(fo);        // zeigt Dialog
+                    return;                     // **kein** Einfügen in Projekt + Canvas
                 }
 
                 mainController.getProjectService().getCurrentProject().addPlanObject(fo, containingRoom); 
@@ -714,6 +721,12 @@ public class CanvasController {
             canvas.getChildren().add(rn);
             canvas.registerNode(rn, r);
             makeSelectable(rn);
+            for (FurnitureObject fo : r.getFurnitureObjects()) {
+                    FurnitureNode fnode = new FurnitureNode(fo, mainController);
+                    canvas.getChildren().add(fnode);
+                    canvas.registerNode(fnode, fo);
+                    makeSelectable(fnode);
+                }
         }
 
         for (Wall w : project.getWalls()) {
