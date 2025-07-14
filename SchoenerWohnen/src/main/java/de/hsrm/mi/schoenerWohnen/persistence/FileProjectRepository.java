@@ -21,28 +21,40 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
+import de.hsrm.mi.schoenerWohnen.util.RuntimeTypeAdapterFactory;
 
 public class FileProjectRepository implements ProjectRepository {
 
     private final Gson gson;
 
     public FileProjectRepository() {
+        // Register polymorphic adapter for PlanObject
+        RuntimeTypeAdapterFactory<PlanObject> planObjectAdapter = RuntimeTypeAdapterFactory.of(PlanObject.class, "type")
+                .registerSubtype(FurnitureObject.class, "furniture")
+                .registerSubtype(WallObject.class, "wall");
+
         this.gson = new GsonBuilder()
-            .registerTypeAdapter(Path.class, new JsonSerializer<Path>() {
-                @Override
-                public JsonElement serialize(Path src, java.lang.reflect.Type typeOfSrc, JsonSerializationContext context) {
-                    return new JsonPrimitive(src.toString());
-                }
-            })
-            .registerTypeAdapter(Path.class, new JsonDeserializer<Path>() {
-                @Override
-                public Path deserialize(JsonElement json, java.lang.reflect.Type typeOfT, JsonDeserializationContext context)
-                        throws JsonParseException {
-                    return Paths.get(json.getAsString());
-                }
-            })
-            .setPrettyPrinting()
-            .create();
+                .registerTypeAdapterFactory(planObjectAdapter)
+                .registerTypeAdapter(Path.class, new JsonSerializer<Path>() {
+                    @Override
+                    public JsonElement serialize(Path src, java.lang.reflect.Type typeOfSrc,
+                            JsonSerializationContext context) {
+                        return new JsonPrimitive(src.toString());
+                    }
+                })
+                .registerTypeAdapter(Path.class, new JsonDeserializer<Path>() {
+                    @Override
+                    public Path deserialize(JsonElement json, java.lang.reflect.Type typeOfT,
+                            JsonDeserializationContext context)
+                            throws JsonParseException {
+                        return Paths.get(json.getAsString());
+                    }
+                })
+                .setPrettyPrinting()
+                .create();
     }
 
     @Override
