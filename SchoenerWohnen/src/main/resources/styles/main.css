@@ -62,3 +62,25 @@
 .button.active-tool {
         -fx-background-color: #0a7e80;
 }
+
+
+/* furniturePane*/
+
+/* pop-up*/
+.pop-up-background {
+    -fx-background-color: white;
+    -fx-padding: 10;
+    -fx-border-color:#0a7e80;
+        -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.pop-up-button {
+    -fx-background-color: transparent;
+    -fx-padding: 5;
+}
+
+.pop-up-button:hover {
+    -fx-background-color: rgba(10, 126, 128, 0.2);
+    -fx-border-radius: 5;
+}
