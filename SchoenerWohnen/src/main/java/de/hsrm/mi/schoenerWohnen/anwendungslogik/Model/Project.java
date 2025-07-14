@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Nullable;
 
 public class Project {
     private long id;
@@ -85,14 +86,13 @@ public class Project {
     }
 
 
-    public void addRoom(Room room) {
-        rooms.add(room);
-        walls.addAll(room.getWalls());
-    }
-
-    public void addRoom(Room room, Floor floor) {
-        floor.addRoom(room);
-        walls.addAll(room.getWalls());
+    public void addRoom(Room room, @Nullable Floor floor) {
+        if (floor == null) {
+            rooms.add(room);               // nur hier hinein
+        } else {
+            floor.addRoom(room);           // ⇢ Etage
+            rooms.remove(room);            // ⟵ sicherstellen, dass es NICHT doppelt ist
+        }
     }
 
 

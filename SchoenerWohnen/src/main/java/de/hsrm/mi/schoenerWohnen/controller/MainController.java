@@ -9,7 +9,6 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject.Type;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFloorCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFurnitureCommand;
@@ -50,9 +49,6 @@ public class MainController {
 
     public List<RuleViolation> validateRoom(Room room, Floor target) {
         return projectService.validateNewRoom(room, target);
-    }
-    public List<RuleViolation> validateRoom(Room room) {
-        return projectService.validateNewRoom(room);
     }
 
     public void commitRoom(Room room, Floor targetFloor) {
@@ -111,13 +107,9 @@ public class MainController {
         execute(new RemoveFloorCommand(projectService, f));
     }
 
-    public List<RuleViolation> validateFloor(Floor f) {
+    /*public List<RuleViolation> validateFloor(Floor f) {
         return projectService.validateFloor(f);
-    }
-
-
-
-
+    }*/
 
 
     public void execute(Command command) {
@@ -171,9 +163,9 @@ public class MainController {
     }
 
 
-    public void placeWallObject(Type type) {
+    /*public void placeWallObject(Type type) {
         canvasController.placeWallObject(type);
-    }
+    }*/
 
 
     public void undo() {
@@ -189,10 +181,6 @@ public class MainController {
 
     public ToolBarController getToolBarController() {
        return toolBarController;
-    }
-
-    public CanvasController getCanvasController() {
-       return canvasController;
     }
 
 

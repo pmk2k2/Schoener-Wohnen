@@ -232,11 +232,25 @@ public class FurnitureNode extends Pane {
                 mainController.getProjectService(), model,
                 oldPos.getX(), oldPos.getY(), newX, newY
             ));
+
+            
             
             // 6) UI-Translation zurücksetzen und Ansicht aktualisieren
             setTranslateX(0);
             setTranslateY(0);
             refreshFromModel();
+
+            if (model.isStackable()) {
+                /*  →  Dies ist der Tisch:  nach vorn holen                     */
+                this.toFront();
+            } else {
+                /*  →  Dies ist der Stuhl:  den (einen) Tisch vorn lassen,
+                    damit der Stuhl darunter bleibt                         */
+                getParent().lookupAll("*").stream()
+                    .filter(n -> n instanceof FurnitureNode fn
+                            && fn.getModel().isStackable())
+                    .forEach(Node::toFront);
+            }
             ev.consume();
         });
         

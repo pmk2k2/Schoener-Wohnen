@@ -2,6 +2,7 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
@@ -55,6 +56,9 @@ public class NoFurnitureOverlapRule implements Rule {
 
             for (int j = i + 1; j < furn.size(); j++) {
                 FurnitureObject b = furn.get(j);
+
+                // NUR prüfen, wenn beide im selben Raum
+                if (!Objects.equals(a.getRoomId(), b.getRoomId())) continue;
 
                 if (!rectsOverlap(a, b)) continue;
 

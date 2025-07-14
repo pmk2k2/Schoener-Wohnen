@@ -41,8 +41,14 @@ public class RemoveRoomCascadeCommand implements Command {
 
     /* ---------- rückgängig ---------------------------------------------- */
     @Override public void undo() {
+        Floor floor = svc.getCurrentProject()
+                            .getFloors()
+                            .stream()
+                            .filter(f -> f.getRooms().contains(room))
+                            .findFirst()
+                            .orElse(null);
         // 1) Raum zurück
-        svc.getCurrentProject().addRoom(room);         // global
+        svc.getCurrentProject().addRoom(room, floor);         // global
         if (parentFloor != null) parentFloor.addRoom(room);
 
         // 2) Möbel wieder in den Raum

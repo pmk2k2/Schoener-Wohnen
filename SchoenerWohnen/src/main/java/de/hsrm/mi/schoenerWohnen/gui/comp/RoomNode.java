@@ -3,6 +3,7 @@ package de.hsrm.mi.schoenerWohnen.gui.comp;
 import java.util.List;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
@@ -126,6 +127,7 @@ public class RoomNode extends Pane {
                 dragStartY = e.getSceneY();
                 backupRoomCoordinates();
                 dragging = false;            // Reset vor jedem neuen Drag‐Zyklus
+                mainController.getProjectService().getCommandManager().beginComposite();
                 e.consume();
 
             });
@@ -163,6 +165,8 @@ public class RoomNode extends Pane {
                         room,
                         totalDx, totalDy
                     ));
+                    mainController.getProjectService().getCommandManager().endComposite();
+
 
                     syncWallsAndHandles();
                     e.consume();
@@ -194,7 +198,16 @@ public class RoomNode extends Pane {
     }
 
     private boolean isRoomValid() {
-        var violations = mainController.validateRoom(room);
+        Floor floor = mainController.getProjectService()     
+                            .getCurrentProject()
+                            .getFloors()
+                            .stream()
+                            .filter(f -> f.getRooms().contains(room))
+                            .findFirst()
+                            .orElse(null);
+
+        var violations = mainController.validateRoom(room, floor);
+
         if (!violations.isEmpty()) {
             mainController.showViolations(violations);
             return false;

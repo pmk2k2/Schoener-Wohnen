@@ -15,7 +15,7 @@ public final class FurnitureCatalog {
         "/img/FurnitureObjektsPane/Stuhl/",        new Meta(false, 0.01), // 3 %
         "/img/FurnitureObjektsPane/Sofa_Sessel/",  new Meta(false, 0.03),// 2.5 %
         "/img/FurnitureObjektsPane/Bett/",         new Meta(false, 0.03),  // 2 %
-        "/img/FurnitureObjektsPane/Tisch/",         new Meta(false, 0.02)  // 2 %
+        "/img/FurnitureObjektsPane/Tisch/",         new Meta(true, 0.02)  // 2 %
     );
     /* ─────────────────────────────────────────────────────────────────── */
 

@@ -15,6 +15,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCascadeCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.FurnitureCatalog;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FloorNode;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FurnitureNode;
@@ -242,28 +243,43 @@ public class CanvasController {
     private void addRoom(double x, double y) {
 
         Project project = mainController.getCurrentProject();
-        Floor   target  = project.getFloors().stream()
-                        .filter(f -> x >= f.getLeft() && x <= f.getRight()
-                                && y >= f.getTop()  && y <= f.getBottom())
-                        .findFirst()
-                        .orElse(null);
 
+        /* 1) – zuerst die *aktuelle* Etage prüfen
+            (damit wir beim Arbeiten in Etage 2 nicht versehentlich
+                doch wieder Etage 1 erwischen).                       */
+        Floor target = getCurrentFloor();
+        if (target == null ||           // noch keine Etage aktiv
+            !(x >= target.getLeft() && x <= target.getRight() &&
+            y >= target.getTop()  && y <= target.getBottom())) {
+
+            /* 2) – ansonsten die „erste passende“ Etage suchen        */
+            target = project.getFloors().stream()
+                    .filter(f -> x >= f.getLeft() && x <= f.getRight()
+                            && y >= f.getTop()  && y <= f.getBottom())
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        /* --- Raum anlegen ----------------------------------------- */
         Room room = new Room(new Coordinate((int) x, (int) y), 300, 200);
 
-        /* >>>   VALIDIEREN gegen Projekt + Etage   <<< */
-        if (!mainController.validateRoom(room, target).isEmpty()) {
-            mainController.showViolations(mainController.validateRoom(room, target));
+        /* 3) – Validierung stets *gegen* die gefundenen Daten        */
+        List<RuleViolation> v = mainController.validateRoom(room, target);
+        if (!v.isEmpty()) {                      // Fehler → Dialog + Abbruch
+            mainController.showViolations(v);
             return;
         }
 
-        /* jetzt endgültig einfügen */
+        /* 4) – endgültig ins Modell aufnehmen                       */
         mainController.commitRoom(room, target);
 
+        /* 5) – und in der Canvas darstellen                         */
         RoomNode rn = new RoomNode(room, mainController);
         makeSelectable(rn);
         canvas.getChildren().add(rn);
         canvas.registerNode(rn, room);
     }
+
 
 
 
@@ -316,6 +332,42 @@ public class CanvasController {
         floor.setSize(width, height);
 
         mainController.commitFloor(floor);
+
+        if (mainController.getProjectService().getCurrentProject().getFloors().size() < 2) {
+            List<Room> candidates = new ArrayList<>(mainController.getCurrentProject().getRooms());
+
+            for (Room r : candidates) {
+                if (isInside(floor, r)) {
+                    // 1. Modell: Aus root entfernen, in Floor verschieben
+                    mainController.getCurrentProject().removeRoom(r);
+                    floor.addRoom(r);
+
+                    // 2. Canvas: Node suchen und ggf. neu zeichnen
+                    Node roomNode = canvas.getNodeFor(r);
+                    if (roomNode != null) {
+                        canvas.deleteNode(roomNode);
+                    }
+
+                    RoomNode rn = new RoomNode(r, mainController);
+                    makeSelectable(rn);
+                    canvas.getChildren().add(rn);
+                    canvas.registerNode(rn, r);
+
+                    // Walls ebenfalls registrieren
+                    for (WallNode wn : rn.getWallNodes()) {
+                        canvas.registerNode(wn, wn.getWall());
+                    }
+
+                    // Möbel ebenfalls zeichnen
+                    for (FurnitureObject fo : r.getFurnitureObjects()) {
+                        FurnitureNode fn = new FurnitureNode(fo, mainController);
+                        makeSelectable(fn);
+                        canvas.getChildren().add(fn);
+                        canvas.registerNode(fn, fo);
+                    }
+                }
+            }
+        }
 
         currentFloorIndex = index;                           // merken
 
@@ -493,7 +545,7 @@ public class CanvasController {
             }
 
             canvas.deleteNode(node);  // RoomNode weg
-            
+
             /* Statt vieler Einzel-Commands ⇒ EIN Composite-Command */
             mainController.execute(
                 new RemoveRoomCascadeCommand(
@@ -570,7 +622,7 @@ public class CanvasController {
 
     private boolean validateAndShow(Object model) {
         List<RuleViolation> v = (model instanceof Room r)
-                              ? mainController.validateRoom(r)
+                              ? mainController.validateRoom(r, null)
                               : (model instanceof Wall w)
                                 ? mainController.validateWall(w)
                               : (model instanceof PlanObject o)
@@ -762,13 +814,29 @@ public class CanvasController {
         double x = pos.getX();
         double y = pos.getY();
 
-        for (Room room : mainController.getProjectService().getCurrentProject().getRooms()) {
+        ProjectService ps = mainController.getProjectService();
+        Project project = ps.getCurrentProject();
+
+        // 1. Suche in der aktuellen Etage (falls eine ausgewählt ist)
+        Floor currentFloor = getCurrentFloor();
+        if (currentFloor != null) {
+            for (Room room : currentFloor.getRooms()) {
+                if (x >= room.getLeft() && x <= room.getRight()
+                && y >= room.getTop()  && y <= room.getBottom()) {
+                    return room;
+                }
+            }
+        }
+
+        // 2. Fallback: Suche in den "root"-Räumen (ohne Etage)
+        for (Room room : project.getRooms()) {
             if (x >= room.getLeft() && x <= room.getRight()
             && y >= room.getTop()  && y <= room.getBottom()) {
                 return room;
             }
         }
-        return null; // если ни одна комната не подходит
+
+        return null; // Kein Raum gefunden
     }
 
 
@@ -828,6 +896,14 @@ public class CanvasController {
         }
         return false;
     }
+
+    private boolean isInside(Floor floor, Room room) {
+        return room.getLeft()   >= floor.getLeft() &&
+            room.getRight()  <= floor.getRight() &&
+            room.getTop()    >= floor.getTop() &&
+            room.getBottom() <= floor.getBottom();
+    }
+
 
 
 }
