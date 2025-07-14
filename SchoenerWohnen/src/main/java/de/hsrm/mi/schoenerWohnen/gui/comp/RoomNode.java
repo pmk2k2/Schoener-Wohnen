@@ -14,7 +14,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
 
 public class RoomNode extends Pane {
 
@@ -22,7 +21,6 @@ public class RoomNode extends Pane {
     private final MainController mainController;
     private final WallNode[] wn = new WallNode[4]; // N, E, S, W
     private final Circle[] handle = new Circle[4];
-    private final Rectangle background;
 
     private double dragStartX, dragStartY;
     double dx, dy;
@@ -35,12 +33,6 @@ public class RoomNode extends Pane {
         this.mainController = mainController;
         setPickOnBounds(false);
 
-        background = new Rectangle(room.getWidth(), room.getHeight());
-        background.setFill(Color.WHITE);
-        background.setStrokeWidth(1.0);
-        background.setMouseTransparent(true);
-        background.setLayoutX(room.getLeft());
-        background.setLayoutY(room.getTop());
 
         List<Wall> walls = room.getWalls();
         for (int i = 0; i < 4; i++) {
@@ -54,7 +46,6 @@ public class RoomNode extends Pane {
         syncHandlePositions();
         setHandlesVisible(false);
 
-        getChildren().add(background);
         getChildren().addAll(wn);
         getChildren().addAll(handle);
 
@@ -215,10 +206,6 @@ public class RoomNode extends Pane {
         for (WallNode w : wn) w.syncWithModel();
         syncHandlePositions();
 
-        background.setLayoutX(room.getLeft());
-        background.setLayoutY(room.getTop());
-        background.setWidth(room.getWidth());
-        background.setHeight(room.getHeight());
     }
 
     public void refreshFromModel() {
