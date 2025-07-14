@@ -8,12 +8,17 @@
 /* start window */
 .start-button {
     -fx-background-color: #076171;
-     -fx-pref-width: 160px;
+     -fx-pref-width: 400px;
     -fx-pref-height: 40px;
-    -fx-border-radius: 10px;
+    -fx-border-radius: 30px;
+    -fx-background-radius: 30px;
     -fx-text-fill: white;
-    -fx-font-size: 20px;     /* размер текста */
-    -fx-font-weight: bold; 
+    -fx-font-size: 32px;     /* размер текста */
+}
+
+
+.start-button:hover {
+    -fx-background-color: #0a7e80; 
 }
 
 

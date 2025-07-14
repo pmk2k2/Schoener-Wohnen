@@ -10,6 +10,8 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class StartWindow extends Application {
 
@@ -19,6 +21,10 @@ public class StartWindow extends Application {
     public void start(Stage primaryStage) {
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
+        Image logoImage = new Image(getClass().getResourceAsStream("/img/Logo.png"));
+        ImageView logoView = new ImageView(logoImage);
+        logoView.setFitWidth(600);
+        logoView.setPreserveRatio(true);
 
         Button btnNewProject = new Button("Neues Projekt");
         btnNewProject.getStyleClass().add("start-button");
@@ -57,7 +63,7 @@ public class StartWindow extends Application {
             }
         });
 
-        root.getChildren().addAll(btnNewProject, btnOpen);
+        root.getChildren().addAll(logoView, btnNewProject, btnOpen);
 
         Scene scene = new Scene(root, 1200, 800);
         scene.getStylesheets().add(getClass().getResource("/styles/main.css").toExternalForm());

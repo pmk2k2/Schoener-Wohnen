@@ -24,7 +24,11 @@ public class CanvasPane extends Pane {
     private Label floorLabel;
 
     public CanvasPane() {
-        setStyle("-fx-background-color: rgb(134, 134, 134);");
+        // setStyle("-fx-background-color: rgb(134, 134, 134);");
+        setStyle("-fx-background-image: url('/img/Grid.png');" +
+                "-fx-background-repeat: repeat;" +
+                "-fx-background-size: auto;" +
+                "-fx-background-color: rgb(255, 255, 255)");
         setMinSize(5000, 5000);
 
         setOnMousePressed(this::handleMousePressed);
@@ -103,5 +107,5 @@ public class CanvasPane extends Pane {
     public void setFloorName(String name) {
         this.floorLabel.setText(name);
     }
-    
+
 }
