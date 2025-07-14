@@ -91,6 +91,15 @@ public class ToolBarPane extends Pane {
         wallDropdownButton.setGraphic(view);
     }
 
+    public void resetToolButtonStyles() {
+        List<Button> toolButtons = List.of(
+                selectButton, handButton, deleteButton,
+                grundrissDropButton, wallDropdownButton);
+        for (Button btn : toolButtons) {
+            btn.getStyleClass().remove("active-tool");
+        }
+    }
+
     public void setPrevFloorButtonEnabled(boolean enabled) {
         prevFloorButton.setDisable(!enabled);
         prevFloorButton.setOpacity(enabled ? 1.0 : 0.5);
