@@ -23,11 +23,13 @@ import com.google.gson.JsonSerializer;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 
+
 public class FileProjectRepository implements ProjectRepository {
 
     private final Gson gson;
 
     public FileProjectRepository() {
+
         this.gson = new GsonBuilder()
             .registerTypeAdapter(PlanObject.class, new PlanObjectAdapter())
             .registerTypeAdapter(Path.class, new JsonSerializer<Path>() {

@@ -38,17 +38,17 @@ import javafx.scene.layout.VBox;
 
 public class CanvasController {
 
-    public enum ToolType { NONE, SELECT, DELETE, WALL, ROOM, FLOOR, HAND, DOOR, WINDOW, SOCKET }
+    public enum ToolType {
+        NONE, SELECT, DELETE, WALL, ROOM, FLOOR, HAND, DOOR, WINDOW, SOCKET
+    }
 
     private CanvasPane canvas;
-    
 
     private final MainController mainController;
     private ToolType currentTool = ToolType.NONE;
     private Node selectedNode;
     private WallObject.Type pendingWallObjectType = null;
     int currentFloorIndex;
-
 
     /* -------------------------------------------------------------- */
 
@@ -63,7 +63,8 @@ public class CanvasController {
             }
         });
         canvas.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {
-            if (isEventOnButton(e)) return;     // Button-Klicks ignorieren
+            if (isEventOnButton(e))
+                return; // Button-Klicks ignorieren
             onCanvasMouseClicked(e);
         });
 
@@ -74,9 +75,9 @@ public class CanvasController {
 
     /* -------------------------------------------------------------- */
     public CanvasPane getCanvas() {
-            return canvas;
-        }
-        
+        return canvas;
+    }
+
     public void setTool(ToolType tool) {
         this.currentTool = tool;
         canvas.setCursor(tool == ToolType.HAND ? Cursor.HAND : Cursor.DEFAULT);
@@ -86,14 +87,15 @@ public class CanvasController {
     /* -------------------------------------------------------------- */
 
     private void onCanvasMouseClicked(MouseEvent e) {
-        if (isEventOnButton(e)) return;
+        if (isEventOnButton(e))
+            return;
 
         Node tgt = (Node) e.getTarget();
         double x = e.getX(), y = e.getY();
 
         if (isWallObjectTool(currentTool)) {
             handleWallObjectClick(tgt, x, y);
-        } else if (tgt == canvas || isInsideFloorNode(tgt)) {   // ← вместо instanceof FloorNode
+        } else if (tgt == canvas || isInsideFloorNode(tgt)) { // ← вместо instanceof FloorNode
             handleCanvasClick(x, y, e);
         } else {
             handleNodeClick(tgt);
@@ -111,10 +113,11 @@ public class CanvasController {
         switch (currentTool) {
             case SELECT -> clearSelection();
             case DELETE -> deleteNodeWithValidation(tgt);
-            case WALL   -> addWall(x, y);
-            case ROOM   -> addRoom((int) x, (int) y);
-            case FLOOR  -> addFloor(x, y);
-            default     -> {}
+            case WALL -> addWall(x, y);
+            case ROOM -> addRoom((int) x, (int) y);
+            case FLOOR -> addFloor(x, y);
+            default -> {
+            }
         }
     }
 
@@ -178,44 +181,49 @@ public class CanvasController {
         Node p = node;
 
         if (!(node instanceof RoomNode) &&
-            !(node instanceof WallNode) &&
-            !(node instanceof FurnitureNode) &&
-            !(node instanceof WallObjectNode) &&
-            !(node instanceof FloorNode))             // ①  FloorNode ergänzen
+                !(node instanceof WallNode) &&
+                !(node instanceof FurnitureNode) &&
+                !(node instanceof WallObjectNode) &&
+                !(node instanceof FloorNode)) // ① FloorNode ergänzen
         {
             /* ---------- Floor suchen ---------------------------------- */
             p = original;
             while (p != null && p != canvas && !(p instanceof FloorNode))
                 p = p.getParent();
             if (p instanceof FloorNode)
-                node = p;                             // → Floor gefunden
+                node = p; // → Floor gefunden
             else {
                 /* ---------- Room suchen -------------------------------- */
                 p = original;
                 while (p != null && p != canvas && !(p instanceof RoomNode))
                     p = p.getParent();
-                if (p instanceof RoomNode) node = p;
+                if (p instanceof RoomNode)
+                    node = p;
                 else {
                     /* ---------- Wall suchen --------------------------- */
                     p = original;
                     while (p != null && p != canvas && !(p instanceof WallNode))
                         p = p.getParent();
-                    if (p instanceof WallNode) node = p;
+                    if (p instanceof WallNode)
+                        node = p;
                     else {
                         /* ---------- Furniture suchen ----------------- */
                         p = original;
                         while (p != null && p != canvas &&
-                            !(p instanceof FurnitureNode))
+                                !(p instanceof FurnitureNode))
                             p = p.getParent();
-                        if (p instanceof FurnitureNode) node = p;
+                        if (p instanceof FurnitureNode)
+                            node = p;
                         else {
                             /* ---------- WallObject suchen ------------ */
                             p = original;
                             while (p != null && p != canvas &&
-                                !(p instanceof WallObjectNode))
+                                    !(p instanceof WallObjectNode))
                                 p = p.getParent();
-                            if (p instanceof WallObjectNode) node = p;
-                            else node = original;      // fallback
+                            if (p instanceof WallObjectNode)
+                                node = p;
+                            else
+                                node = original; // fallback
                         }
                     }
                 }
@@ -225,17 +233,18 @@ public class CanvasController {
         switch (currentTool) {
             case DELETE -> deleteNodeWithValidation(node);
             case SELECT -> selectNode(node);
-            default     -> {}
+            default -> {
+            }
         }
     }
-
 
     /* -------------------------------------------------------------- */
     // Erstellung neuer Elemente -------------------------------------------
 
     private void addWall(double x, double y) {
         Wall wall = new Wall(x, y, x + 100, y);
-        if (!validateAndShow(wall)) return;
+        if (!validateAndShow(wall))
+            return;
         mainController.commitWall(wall);
 
         WallNode wn = new WallNode(wall, mainController);
@@ -249,36 +258,41 @@ public class CanvasController {
 
         Project project = mainController.getCurrentProject();
 
-        /* 1) – zuerst die *aktuelle* Etage prüfen
-            (damit wir beim Arbeiten in Etage 2 nicht versehentlich
-                doch wieder Etage 1 erwischen).                       */
+        /*
+         * 1) – zuerst die *aktuelle* Etage prüfen
+         * (damit wir beim Arbeiten in Etage 2 nicht versehentlich
+         * doch wieder Etage 1 erwischen).
+         */
         Floor target = getCurrentFloor();
-        if (target == null ||           // noch keine Etage aktiv
-            !(x >= target.getLeft() && x <= target.getRight() &&
-            y >= target.getTop()  && y <= target.getBottom())) {
+        // if (target == null || // noch keine Etage aktiv
+        // !(x >= target.getLeft() && x <= target.getRight() &&
+        // y >= target.getTop() && y <= target.getBottom())) {
 
-            /* 2) – ansonsten die „erste passende“ Etage suchen        */
-            target = project.getFloors().stream()
-                    .filter(f -> x >= f.getLeft() && x <= f.getRight()
-                            && y >= f.getTop()  && y <= f.getBottom())
-                    .findFirst()
-                    .orElse(null);
+        // /* 2) – ansonsten die „erste passende“ Etage suchen */
+        // target = project.getFloors().stream()
+        // .filter(f -> x >= f.getLeft() && x <= f.getRight()
+        // && y >= f.getTop() && y <= f.getBottom())
+        // .findFirst()
+        // .orElse(null);
+        // }
+        if (target == null) {
+            target = getCurrentFloor();
         }
 
         /* --- Raum anlegen ----------------------------------------- */
         Room room = new Room(new Coordinate((int) x, (int) y), 300, 200);
 
-        /* 3) – Validierung stets *gegen* die gefundenen Daten        */
+        /* 3) – Validierung stets *gegen* die gefundenen Daten */
         List<RuleViolation> v = mainController.validateRoom(room, target);
-        if (!v.isEmpty()) {                      // Fehler → Dialog + Abbruch
+        if (!v.isEmpty()) { // Fehler → Dialog + Abbruch
             mainController.showViolations(v);
             return;
         }
 
-        /* 4) – endgültig ins Modell aufnehmen                       */
+        /* 4) – endgültig ins Modell aufnehmen */
         mainController.commitRoom(room, target);
 
-        /* 5) – und in der Canvas darstellen                         */
+        /* 5) – und in der Canvas darstellen */
         RoomNode rn = new RoomNode(room, mainController);
         makeSelectable(rn);
         canvas.getChildren().add(rn);
@@ -307,32 +321,33 @@ public class CanvasController {
         dlg.setTitle("Neue Etage");
         dlg.setHeaderText("Breite und Höhe der Etage angeben");
 
-        TextField tfWidth  = new TextField("800");
+        TextField tfWidth = new TextField("800");
         TextField tfHeight = new TextField("600");
 
         VBox box = new VBox(10,
-            new Label("Breite (px):"),  tfWidth,
-            new Label("Höhe (px):"),   tfHeight
-        );
+                new Label("Breite (px):"), tfWidth,
+                new Label("Höhe (px):"), tfHeight);
         box.setPadding(new Insets(20));
         dlg.getDialogPane().setContent(box);
         dlg.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
-        if (dlg.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        if (dlg.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK)
+            return;
 
         double width, height;
         try {
-            width  = Double.parseDouble(tfWidth.getText());
+            width = Double.parseDouble(tfWidth.getText());
             height = Double.parseDouble(tfHeight.getText());
-            if (width <= 0 || height <= 0) throw new NumberFormatException();
+            if (width <= 0 || height <= 0)
+                throw new NumberFormatException();
         } catch (NumberFormatException ex) {
             showError("Bitte gültige Zahlen > 0 eingeben.");
             return;
         }
 
         // ── 2) Neues Floor-Objekt anlegen ───────────────────────────────
-        int index       = mainController.getCurrentProject().getFloors().size();        // 0-basiert
-        Floor floor     = new Floor("Etage " + (index + 1));
+        int index = mainController.getCurrentProject().getFloors().size(); // 0-basiert
+        Floor floor = new Floor("Etage " + (index + 1));
 
         floor.setLevel(index + 1);
         floor.setPosition(clickX, clickY);
@@ -376,10 +391,10 @@ public class CanvasController {
             }
         }
 
-        currentFloorIndex = index;                           // merken
+        currentFloorIndex = index; // merken
 
         // ── 3) Direkt anzeigen ─────────────────────────────────────────
-        showFloor(index);                                    // nutzt deine showFloor-Logik
+        showFloor(index); // nutzt deine showFloor-Logik
 
         // Toolbar aktualisieren
         if (mainController.getToolBarController() != null) {
@@ -402,10 +417,12 @@ public class CanvasController {
     public void showFloor(int index) {
         Project project = mainController.getCurrentProject();
         List<Floor> floors = project.getFloors();
-        if (index < 0 || index >= floors.size()) return;
+        if (index < 0 || index >= floors.size())
+            return;
 
         currentFloorIndex = index;
         Floor floor = floors.get(index);
+        System.out.println("Etage " + floor.getName() + " has " + floor.getRooms().size() + " rooms.");
 
         canvas.getChildren().clear();
         canvas.clearModelMap();
@@ -424,7 +441,7 @@ public class CanvasController {
             makeSelectable(rn);
             canvas.getChildren().add(rn);
             canvas.registerNode(rn, room);
-            for (WallNode wn :  rn.getWallNodes()) {
+            for (WallNode wn : rn.getWallNodes()) {
                 canvas.registerNode(wn, wn.getWall());
             }
             for (FurnitureObject fo : room.getFurnitureObjects()) {
@@ -447,77 +464,70 @@ public class CanvasController {
         }
 
         // Möbel anzeigen
-        
 
         // Wandobjekte anzeigen
-        /*for (WallObject obj : floor.getWallObjects()) {
-            WallObjectNode node = new WallObjectNode(obj, mainController);
-            makeSelectable(node);
-            canvas.getChildren().add(node);
-            canvas.registerNode(node, obj);
-        }*/
+        /*
+         * for (WallObject obj : floor.getWallObjects()) {
+         * WallObjectNode node = new WallObjectNode(obj, mainController);
+         * makeSelectable(node);
+         * canvas.getChildren().add(node);
+         * canvas.registerNode(node, obj);
+         * }
+         */
 
         if (mainController.getToolBarController() != null) {
             mainController.getToolBarController().updateFloorNavigationButtons();
         }
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     /* -------------------------------------------------------------- */
     // Selektions-Hilfen -----------------------------------------------------
 
     private void makeSelectable(Node node) {
         node.setOnMouseClicked(e -> {
-            if (currentTool != ToolType.SELECT) return;
-            if (e.getTarget() instanceof Button) return;   // Button-Klick: nichts
+            if (currentTool != ToolType.SELECT)
+                return;
+            if (e.getTarget() instanceof Button)
+                return; // Button-Klick: nichts
             e.consume();
 
             Node eff = node;
             while (eff != null && eff != canvas &&
-                   !(eff instanceof RoomNode) && !(eff instanceof WallNode) &&
-                   !(eff instanceof FurnitureNode)) {
+                    !(eff instanceof RoomNode) && !(eff instanceof WallNode) &&
+                    !(eff instanceof FurnitureNode)) {
                 eff = eff.getParent();
             }
-            if (selectedNode != null && selectedNode != eff) clearSelection();
+            if (selectedNode != null && selectedNode != eff)
+                clearSelection();
             selectedNode = eff;
 
-            if (eff instanceof RoomNode rn)        rn.setHandlesVisible(true);
-            else if (eff instanceof WallNode wn)   wn.setHandlesVisible(true);
-            else if (eff instanceof FurnitureNode fn) fn.showRotateButton(true);
+            if (eff instanceof RoomNode rn)
+                rn.setHandlesVisible(true);
+            else if (eff instanceof WallNode wn)
+                wn.setHandlesVisible(true);
+            else if (eff instanceof FurnitureNode fn)
+                fn.showRotateButton(true);
         });
     }
 
     private void selectNode(Node node) {
         clearSelection();
         selectedNode = node;
-        if (node instanceof RoomNode rn)          rn.setHandlesVisible(true);
-        else if (node instanceof WallNode wn)     wn.setHandlesVisible(true);
-        else if (node instanceof FurnitureNode fn) fn.showRotateButton(true);
+        if (node instanceof RoomNode rn)
+            rn.setHandlesVisible(true);
+        else if (node instanceof WallNode wn)
+            wn.setHandlesVisible(true);
+        else if (node instanceof FurnitureNode fn)
+            fn.showRotateButton(true);
     }
 
     private void clearSelection() {
-        if (selectedNode instanceof RoomNode rn)          rn.setHandlesVisible(false);
-        else if (selectedNode instanceof WallNode wn)    wn.setHandlesVisible(false);
-        else if (selectedNode instanceof FurnitureNode fn) fn.showRotateButton(false);
+        if (selectedNode instanceof RoomNode rn)
+            rn.setHandlesVisible(false);
+        else if (selectedNode instanceof WallNode wn)
+            wn.setHandlesVisible(false);
+        else if (selectedNode instanceof FurnitureNode fn)
+            fn.showRotateButton(false);
         selectedNode = null;
     }
 
@@ -536,29 +546,26 @@ public class CanvasController {
         }
 
         if (model instanceof WallObject wo) {
-            mainController.removePlanObjekte(wo);  // Wird genauso behandelt wie Möbel
+            mainController.removePlanObjekte(wo); // Wird genauso behandelt wie Möbel
             canvas.deleteNode(node);
             return;
         }
 
-
         /* ---------- Räume ---------- */
         if (model instanceof Room room) {
 
-            
             for (PlanObject po : room.getPlanObjects()) {
                 Node n = canvas.getNodeFor(po);
-                if (n != null) canvas.deleteNode(n);
+                if (n != null)
+                    canvas.deleteNode(n);
             }
 
-            canvas.deleteNode(node);  // RoomNode weg
+            canvas.deleteNode(node); // RoomNode weg
 
             /* Statt vieler Einzel-Commands ⇒ EIN Composite-Command */
             mainController.execute(
-                new RemoveRoomCascadeCommand(
-                    mainController.getProjectService(), room
-                )
-            );
+                    new RemoveRoomCascadeCommand(
+                            mainController.getProjectService(), room));
             return;
         }
 
@@ -571,19 +578,21 @@ public class CanvasController {
                 showViolations(v);
                 return;
             }
-            mainController.removeWall(wall);               // RemoveWallCommand
+            mainController.removeWall(wall); // RemoveWallCommand
             canvas.deleteNode(node);
         }
 
         if (model instanceof Floor) {
             Floor floor = getCurrentFloor();
-            if (floor == null) return;
+            if (floor == null)
+                return;
 
             Alert a = new Alert(Alert.AlertType.CONFIRMATION,
-                "Все комнаты, стены и мебель этого этажа будут безвозвратно удалены!",
-                ButtonType.OK, ButtonType.CANCEL);
+                    "Все комнаты, стены и мебель этого этажа будут безвозвратно удалены!",
+                    ButtonType.OK, ButtonType.CANCEL);
             a.setTitle("Этаж удалить?");
-            if (a.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+            if (a.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK)
+                return;
 
             mainController.removeFloor(floor);
 
@@ -621,9 +630,6 @@ public class CanvasController {
 
     }
 
-
-
-
     /* -------------------------------------------------------------- */
     // Validierungshilfe ----------------------------------------------------
 
@@ -649,7 +655,8 @@ public class CanvasController {
 
     private boolean isInsideRoomNode(Node node) {
         while (node != null && node != canvas) {
-            if (node instanceof RoomNode) return true;
+            if (node instanceof RoomNode)
+                return true;
             node = node.getParent();
         }
         return false;
@@ -657,7 +664,7 @@ public class CanvasController {
 
     private void showViolations(List<RuleViolation> violations) {
         String msg = violations.stream().map(RuleViolation::getMessage)
-                               .collect(Collectors.joining("\n"));
+                .collect(Collectors.joining("\n"));
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle("Regelverletzung");
         alert.setHeaderText("Folgende Probleme wurden erkannt:");
@@ -670,13 +677,17 @@ public class CanvasController {
 
     private void initDragAndDrop() {
         canvas.setOnDragOver(ev -> {
-            if (ev.getDragboard().hasString()) ev.acceptTransferModes(TransferMode.COPY);
+            if (ev.getDragboard().hasString())
+                ev.acceptTransferModes(TransferMode.COPY);
             ev.consume();
         });
 
         canvas.setOnDragDropped((DragEvent ev) -> {
             Dragboard db = ev.getDragboard();
-            if (!db.hasString()) { ev.setDropCompleted(false); return; }
+            if (!db.hasString()) {
+                ev.setDropCompleted(false);
+                return;
+            }
 
             String iconPath = db.getString();
 
@@ -691,18 +702,20 @@ public class CanvasController {
                 if (containingRoom != null) {
                     mainController.commitFurniture(fo, containingRoom);
 
-                    if (!validateAndShow(fo)) {                   // (← schlägt praktisch nie fehl,
-                        mainController.removePlanObjekte(fo);     //    weil host != null)
+                    if (!validateAndShow(fo)) { // (← schlägt praktisch nie fehl,
+                        mainController.removePlanObjekte(fo); // weil host != null)
                         return;
                     }
-                    mainController.getProjectService().getCurrentProject().addPlanObject(fo, containingRoom); 
+                    // mainController.getProjectService().getCurrentProject().addPlanObject(fo,
+                    // containingRoom);
                 } else {
                     // direkte Regel-Prüfung → Hinweis liefern, Objekt verwerfen
-                    validateAndShow(fo);        // zeigt Dialog
-                    return;                     // **kein** Einfügen in Projekt + Canvas
+                    validateAndShow(fo); // zeigt Dialog
+                    return; // **kein** Einfügen in Projekt + Canvas
                 }
 
-                mainController.getProjectService().getCurrentProject().addPlanObject(fo, containingRoom); 
+                // mainController.getProjectService().getCurrentProject().addPlanObject(fo,
+                // containingRoom);
                 FurnitureNode node = new FurnitureNode(fo, mainController); // FIX: ohne scale
                 makeSelectable(node);
                 canvas.getChildren().add(node);
@@ -723,12 +736,12 @@ public class CanvasController {
     private boolean isEventOnButton(MouseEvent e) {
         Node t = (Node) e.getTarget();
         while (t != null) {
-            if (t instanceof Button) return true;
+            if (t instanceof Button)
+                return true;
             t = t.getParent();
         }
         return false;
     }
-
 
     /** Lädt alle Modell-Elemente des Projekts neu in die Canvas. */
     public void setProject(Project project) {
@@ -736,9 +749,11 @@ public class CanvasController {
         canvas.getChildren().clear();
         canvas.clearModelMap();
 
-        /* ───────────────────────────────────────────────────
-        * 1) Etagen + deren Kinder
-        * ─────────────────────────────────────────────────── */
+        /*
+         * ───────────────────────────────────────────────────
+         * 1) Etagen + deren Kinder
+         * ───────────────────────────────────────────────────
+         */
         for (Floor fl : project.getFloors()) {
 
             // ─ FloorNode
@@ -748,7 +763,7 @@ public class CanvasController {
 
             canvas.getChildren().add(fn);
             canvas.registerNode(fn, fl);
-            makeSelectable(fn);           // falls Etage selektierbar sein soll
+            makeSelectable(fn); // falls Etage selektierbar sein soll
 
             // ─ Rooms im Floor
             for (Room r : fl.getRooms()) {
@@ -772,28 +787,31 @@ public class CanvasController {
             }
         }
 
-        /* ───────────────────────────────────────────────────
-        * 2) Rooms/Walls/Möbel OHNE Floor (Fallback)
-        * ─────────────────────────────────────────────────── */
+        /*
+         * ───────────────────────────────────────────────────
+         * 2) Rooms/Walls/Möbel OHNE Floor (Fallback)
+         * ───────────────────────────────────────────────────
+         */
         for (Room r : project.getRooms()) {
             if (project.getFloors().stream().anyMatch(fl -> fl.getRooms().contains(r)))
-                continue;                               // schon gezeichnet
+                continue; // schon gezeichnet
             RoomNode rn = new RoomNode(r, mainController);
             canvas.getChildren().add(rn);
             canvas.registerNode(rn, r);
             makeSelectable(rn);
             for (FurnitureObject fo : r.getFurnitureObjects()) {
-                    FurnitureNode fnode = new FurnitureNode(fo, mainController);
-                    canvas.getChildren().add(fnode);
-                    canvas.registerNode(fnode, fo);
-                    makeSelectable(fnode);
-                }
+                FurnitureNode fnode = new FurnitureNode(fo, mainController);
+                canvas.getChildren().add(fnode);
+                canvas.registerNode(fnode, fo);
+                makeSelectable(fnode);
+            }
         }
 
         for (Wall w : project.getWalls()) {
             boolean insideAnyRoom = project.getRooms().stream()
-                                    .anyMatch(r -> r.getWalls().contains(w));
-            if (insideAnyRoom) continue;
+                    .anyMatch(r -> r.getWalls().contains(w));
+            if (insideAnyRoom)
+                continue;
 
             WallNode wn = new WallNode(w, mainController);
             wn.enableLineDrag();
@@ -803,13 +821,15 @@ public class CanvasController {
         }
 
         for (PlanObject po : project.getPlanObjects()) {
-            if (!(po instanceof FurnitureObject fo)) continue;
+            if (!(po instanceof FurnitureObject fo))
+                continue;
 
             boolean alreadyDrawn = project.getFloors().stream()
-                .flatMap(fl -> fl.getFurnitureObjects().stream())
-                .anyMatch(fo::equals);
+                    .flatMap(fl -> fl.getFurnitureObjects().stream())
+                    .anyMatch(fo::equals);
 
-            if (alreadyDrawn) continue;
+            if (alreadyDrawn)
+                continue;
 
             FurnitureNode fn = new FurnitureNode(fo, mainController);
             canvas.getChildren().add(fn);
@@ -817,7 +837,6 @@ public class CanvasController {
             makeSelectable(fn);
         }
     }
-
 
     public Room findRoomFor(Coordinate pos) {
         double x = pos.getX();
@@ -832,13 +851,11 @@ public class CanvasController {
         return null; // если ни одна комната не подходит
     }
 
-
     public void placeWallObject(WallObject.Type type) {
         pendingWallObjectType = type;
         setTool(ToolType.NONE); // damit kein Konflikt mit z.B. SELECT
         canvas.setCursor(Cursor.CROSSHAIR); // Zeigt: Benutzer soll jetzt klicken
     }
-
 
     private double computeOffsetAlongWall(Wall wall, double x, double y) {
         double x1 = wall.getStartX();
@@ -853,14 +870,16 @@ public class CanvasController {
         double py = y - y1;
 
         double wallLength = Math.hypot(dx, dy);
-        if (wallLength == 0) return 0;
+        if (wallLength == 0)
+            return 0;
 
         return (px * dx + py * dy) / wallLength;
     }
 
     private WallNode findWallNode(Node node) {
         while (node != null && node != canvas) {
-            if (node instanceof WallNode wn) return wn;
+            if (node instanceof WallNode wn)
+                return wn;
             node = node.getParent();
         }
         return null;
@@ -884,19 +903,18 @@ public class CanvasController {
 
     private boolean isInsideFloorNode(Node n) {
         while (n != null && n != canvas) {
-            if (n instanceof FloorNode) return true;
+            if (n instanceof FloorNode)
+                return true;
             n = n.getParent();
         }
         return false;
     }
 
     private boolean isInside(Floor floor, Room room) {
-        return room.getLeft()   >= floor.getLeft() &&
-            room.getRight()  <= floor.getRight() &&
-            room.getTop()    >= floor.getTop() &&
-            room.getBottom() <= floor.getBottom();
+        return room.getLeft() >= floor.getLeft() &&
+                room.getRight() <= floor.getRight() &&
+                room.getTop() >= floor.getTop() &&
+                room.getBottom() <= floor.getBottom();
     }
-
-
 
 }

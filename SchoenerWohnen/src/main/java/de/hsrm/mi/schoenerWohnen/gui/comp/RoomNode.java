@@ -128,7 +128,6 @@ public class RoomNode extends Pane {
                 dragStartY = e.getSceneY();
                 backupRoomCoordinates();
                 dragging = false;            // Reset vor jedem neuen Drag‐Zyklus
-                mainController.getProjectService().getCommandManager().beginComposite();
                 e.consume();
 
             });
@@ -167,7 +166,6 @@ public class RoomNode extends Pane {
                         room,
                         totalDx, totalDy
                     ));
-                    mainController.getProjectService().getCommandManager().endComposite();
 
 
                     syncWallsAndHandles();

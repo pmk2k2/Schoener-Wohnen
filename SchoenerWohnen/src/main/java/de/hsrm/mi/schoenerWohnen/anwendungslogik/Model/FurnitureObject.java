@@ -9,14 +9,6 @@ public class FurnitureObject extends PlanObject {
         this.stackable = stackable;
     }
 
-    public UUID getRoomId() {
-        return roomId;
-    }
-
-    public void setRoomId(UUID roomId) {
-        this.roomId = roomId;
-    }
-
     public FurnitureObject(String name, int breite, int laenge, boolean stackable, Coordinate position) {
         super(name, breite, laenge, position);
         this.stackable = stackable;
@@ -29,6 +21,5 @@ public class FurnitureObject extends PlanObject {
     public boolean isStackable() {
         return stackable;
     }
-
 
 }

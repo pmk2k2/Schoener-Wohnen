@@ -1,5 +1,5 @@
 {
-  "id": 1752542173099,
+  "id": 1752542877967,
   "name": "New Project",
   "rooms": [],
   "walls": [],
@@ -7,44 +7,44 @@
     {
       "rooms": [
         {
-          "id": "51c092d9-a2c0-40d0-bb8c-b6d4b70e7767",
+          "id": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
           "origin": {
-            "x": 94,
-            "y": 146
+            "x": 127,
+            "y": 128
           },
           "width": 300.0,
           "height": 200.0,
           "walls": [
             {
-              "id": "b188ef28-1bbf-490c-9350-34437146fc71",
-              "startX": 94.0,
-              "startY": 146.0,
-              "endX": 394.0,
-              "endY": 146.0,
+              "id": "6152ba83-ee18-4ef0-8d37-9222b907b75a",
+              "startX": 127.0,
+              "startY": 128.0,
+              "endX": 427.0,
+              "endY": 128.0,
               "wallObjects": []
             },
             {
-              "id": "a53fa59a-8742-4df5-8e1b-00e7273834f1",
-              "startX": 394.0,
-              "startY": 146.0,
-              "endX": 394.0,
-              "endY": 346.0,
+              "id": "f878a9c2-0cd1-4d96-ade8-6a625ce95428",
+              "startX": 427.0,
+              "startY": 128.0,
+              "endX": 427.0,
+              "endY": 328.0,
               "wallObjects": []
             },
             {
-              "id": "138f8046-8975-4e4a-91c9-11ed6fdeb4c6",
-              "startX": 394.0,
-              "startY": 346.0,
-              "endX": 94.0,
-              "endY": 346.0,
+              "id": "e2e2f108-90c0-446f-bb4f-4e7d526d50bf",
+              "startX": 427.0,
+              "startY": 328.0,
+              "endX": 127.0,
+              "endY": 328.0,
               "wallObjects": []
             },
             {
-              "id": "d8e96349-27b5-475b-b2e2-d13539cd36ef",
-              "startX": 94.0,
-              "startY": 346.0,
-              "endX": 94.0,
-              "endY": 146.0,
+              "id": "7b89deab-89f1-43d0-bab4-44255e8498fc",
+              "startX": 127.0,
+              "startY": 328.0,
+              "endX": 127.0,
+              "endY": 128.0,
               "wallObjects": []
             }
           ],
@@ -52,20 +52,43 @@
             {
               "type": "wall",
               "wall": {
-                "id": "d8e96349-27b5-475b-b2e2-d13539cd36ef",
-                "startX": 94.0,
-                "startY": 346.0,
-                "endX": 94.0,
-                "endY": 146.0,
+                "id": "7b89deab-89f1-43d0-bab4-44255e8498fc",
+                "startX": 127.0,
+                "startY": 328.0,
+                "endX": 127.0,
+                "endY": 128.0,
                 "wallObjects": []
               },
-              "offset": 153.0,
-              "wallId": "d8e96349-27b5-475b-b2e2-d13539cd36ef",
-              "id": "65f013a4-bcae-489f-b678-4a084e3744f8",
-              "roomId": "51c092d9-a2c0-40d0-bb8c-b6d4b70e7767",
+              "offset": 141.0,
+              "wallId": "7b89deab-89f1-43d0-bab4-44255e8498fc",
+              "id": "f7e11559-69c1-4169-8841-c6d62665c7ce",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
               "position": {
-                "x": 94,
-                "y": 193
+                "x": 147,
+                "y": 174
+              },
+              "name": "Wandobjekt",
+              "breite": 60.0,
+              "laenge": 10.0,
+              "rotation": 0.0
+            },
+            {
+              "type": "wall",
+              "wall": {
+                "id": "6152ba83-ee18-4ef0-8d37-9222b907b75a",
+                "startX": 127.0,
+                "startY": 128.0,
+                "endX": 427.0,
+                "endY": 128.0,
+                "wallObjects": []
+              },
+              "offset": 13.0,
+              "wallId": "6152ba83-ee18-4ef0-8d37-9222b907b75a",
+              "id": "676001db-b148-44e8-8da9-060d168decbd",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
+              "position": {
+                "x": 160,
+                "y": 115
               },
               "name": "Wandobjekt",
               "breite": 60.0,
@@ -74,11 +97,11 @@
             },
             {
               "stackable": false,
-              "id": "0d8fdf82-d0d2-4d9d-abc9-6e9e25c45c33",
-              "roomId": "51c092d9-a2c0-40d0-bb8c-b6d4b70e7767",
+              "id": "9b3b85bd-4160-4901-819e-d8ad00527d5b",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
               "position": {
-                "x": 196,
-                "y": 176
+                "x": 154,
+                "y": 142
               },
               "name": "/img/PlanObjektsImg/Stuhl/Stuhl1.png",
               "breite": 31.0,
@@ -88,15 +111,75 @@
             },
             {
               "stackable": false,
-              "id": "f809c351-8baa-44e0-9dc1-19ecbfbbe9ee",
-              "roomId": "51c092d9-a2c0-40d0-bb8c-b6d4b70e7767",
+              "id": "26f38dcd-4e56-402d-91e9-a3f7f0bb975f",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
               "position": {
-                "x": 159,
-                "y": 152
+                "x": 266,
+                "y": 189
               },
-              "name": "/img/PlanObjektsImg/Stuhl/Stuhl2.png",
-              "breite": 26.0,
-              "laenge": 41.0,
+              "name": "/img/PlanObjektsImg/Sofa_Sessel/Sofa1.png",
+              "breite": 98.0,
+              "laenge": 51.0,
+              "rotation": 0.0,
+              "type": "furniture"
+            },
+            {
+              "type": "wall",
+              "wall": {
+                "id": "7b89deab-89f1-43d0-bab4-44255e8498fc",
+                "startX": 127.0,
+                "startY": 328.0,
+                "endX": 127.0,
+                "endY": 128.0,
+                "wallObjects": []
+              },
+              "offset": 100.0,
+              "wallId": "7b89deab-89f1-43d0-bab4-44255e8498fc",
+              "id": "5b256147-7303-47c9-93bb-88e6207028a0",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
+              "position": {
+                "x": 164,
+                "y": 218
+              },
+              "name": "Wandobjekt",
+              "breite": 60.0,
+              "laenge": 10.0,
+              "rotation": 0.0
+            },
+            {
+              "type": "wall",
+              "wall": {
+                "id": "6152ba83-ee18-4ef0-8d37-9222b907b75a",
+                "startX": 127.0,
+                "startY": 128.0,
+                "endX": 427.0,
+                "endY": 128.0,
+                "wallObjects": []
+              },
+              "offset": 162.0,
+              "wallId": "6152ba83-ee18-4ef0-8d37-9222b907b75a",
+              "id": "6bb7a31a-96d5-47ff-bf8f-77d4b883f938",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
+              "position": {
+                "x": 326,
+                "y": 118
+              },
+              "name": "Wandobjekt",
+              "breite": 60.0,
+              "laenge": 10.0,
+              "rotation": 0.0
+            },
+            {
+              "stackable": false,
+              "id": "d4cbf844-13c3-4960-9d74-8259b29fe637",
+              "roomId": "8c253ddc-2b00-49d7-80ca-28d8a381564e",
+              "position": {
+                "x": 227,
+                "y": 244
+              },
+              "name": "/img/PlanObjektsImg/Bett/Bett1.png",
+              "breite": 123.0,
+              "laenge": 57.0,
               "rotation": 0.0,
               "type": "furniture"
             }
@@ -111,80 +194,56 @@
       "walls": [],
       "level": 1,
       "name": "Etage 1",
-      "x": 63.0,
-      "y": 78.0,
+      "x": 42.0,
+      "y": 39.0,
       "width": 800.0,
       "height": 600.0
     },
     {
       "rooms": [
         {
-          "id": "7656117a-e41a-411f-bbb3-2c24995c8803",
+          "id": "3b86a75e-6c5b-48f1-b2ee-e196560d6fce",
           "origin": {
-            "x": 123,
-            "y": 124
+            "x": 201,
+            "y": 189
           },
           "width": 300.0,
           "height": 200.0,
           "walls": [
             {
-              "id": "dc4e5995-2d6b-4666-87f1-2422a285924c",
-              "startX": 123.0,
-              "startY": 124.0,
-              "endX": 423.0,
-              "endY": 124.0,
+              "id": "52b8f902-9ba1-4d1a-a5b7-9900e464345e",
+              "startX": 201.0,
+              "startY": 189.0,
+              "endX": 501.0,
+              "endY": 189.0,
               "wallObjects": []
             },
             {
-              "id": "3545c039-d30b-48eb-8997-42cdc42bdca0",
-              "startX": 423.0,
-              "startY": 124.0,
-              "endX": 423.0,
-              "endY": 324.0,
+              "id": "777c13e2-72e4-4cb5-b249-bcc5beee9ab2",
+              "startX": 501.0,
+              "startY": 189.0,
+              "endX": 501.0,
+              "endY": 389.0,
               "wallObjects": []
             },
             {
-              "id": "53dcfe07-8078-425a-ba05-780790f5e547",
-              "startX": 423.0,
-              "startY": 324.0,
-              "endX": 123.0,
-              "endY": 324.0,
+              "id": "2bc69c99-ddde-4b3e-b4bb-d83486592b93",
+              "startX": 501.0,
+              "startY": 389.0,
+              "endX": 201.0,
+              "endY": 389.0,
               "wallObjects": []
             },
             {
-              "id": "0a3a6fcc-dda6-4786-9162-6f58ed5c8339",
-              "startX": 123.0,
-              "startY": 324.0,
-              "endX": 123.0,
-              "endY": 124.0,
+              "id": "eb90b23a-4405-4daf-baf4-51e2447c8874",
+              "startX": 201.0,
+              "startY": 389.0,
+              "endX": 201.0,
+              "endY": 189.0,
               "wallObjects": []
             }
           ],
-          "planObjects": [
-            {
-              "type": "wall",
-              "wall": {
-                "id": "dc4e5995-2d6b-4666-87f1-2422a285924c",
-                "startX": 123.0,
-                "startY": 124.0,
-                "endX": 423.0,
-                "endY": 124.0,
-                "wallObjects": []
-              },
-              "offset": 150.0,
-              "wallId": "dc4e5995-2d6b-4666-87f1-2422a285924c",
-              "id": "58ad8b09-9c02-4905-8ac8-bd5f35cb63c6",
-              "roomId": "7656117a-e41a-411f-bbb3-2c24995c8803",
-              "position": {
-                "x": 273,
-                "y": 124
-              },
-              "name": "Wandobjekt",
-              "breite": 60.0,
-              "laenge": 10.0,
-              "rotation": 0.0
-            }
-          ],
+          "planObjects": [],
           "wallObjects": [],
           "oldLeft": 0.0,
           "oldTop": 0.0,
@@ -195,8 +254,8 @@
       "walls": [],
       "level": 2,
       "name": "Etage 2",
-      "x": 63.0,
-      "y": 79.0,
+      "x": 33.0,
+      "y": 52.0,
       "width": 800.0,
       "height": 600.0
     }
