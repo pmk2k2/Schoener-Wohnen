@@ -39,6 +39,7 @@ public class Project {
     public void addPlanObject(PlanObject o, Room room) {
         Objects.requireNonNull(o);
         Objects.requireNonNull(room);
+        o.setRoomId(room.getId());
         room.addPlanObject(o);          
     }
 
@@ -46,6 +47,7 @@ public class Project {
         Objects.requireNonNull(o);
         Objects.requireNonNull(room);
         room.removePlanObject(o);
+        o.setRoomId(null);
     }
 
 

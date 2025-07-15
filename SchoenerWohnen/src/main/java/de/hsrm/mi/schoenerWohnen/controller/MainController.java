@@ -8,38 +8,58 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Command;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFloorCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddFurnitureCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddRoomCommand;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.AddWallCommand;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveFloorCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveFurnitureCommand;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCommand;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveWallCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 import javafx.scene.control.Alert;
 
+
+/**
+ * Der MainController verwaltet die zentrale Anwendungslogik,
+ * koordiniert Canvas-, Toolbar- und Projektservice-Komponenten
+ * und übernimmt Befehlsausführung sowie Validierung und Anzeige.
+ */
 public class MainController {
 
     private final ProjectService projectService;
     private CanvasController canvasController;
     private ToolBarController toolBarController;
 
+
+    /**
+     * Erstellt einen neuen MainController mit initialisiertem ProjectService.
+     */
     public MainController() {
         this.projectService = new ProjectService();
     }
 
 
+    /**
+     * Erstellt ein neues Projekt mit dem angegebenen Namen.
+     *
+     * @param name Projektname
+     */
     public void createNewProject(String name) {
         projectService.createNewProject(name);
     }
 
+
+    /**
+     * Speichert das aktuelle Projekt.
+     */
     public void saveProject() {
         projectService.save();
     }
 
+
+    /**
+     * Lädt ein Projekt von einem Dateipfad und zeigt es an.
+     *
+     * @param path Pfad zur Projektdatei
+     */
     public void loadProject(String path) {
         projectService.load(path);
         refreshView();
@@ -50,79 +70,88 @@ public class MainController {
     }
 
 
-
-
+    /**
+     * Validiert einen Raum innerhalb einer bestimmten Etage.
+     *
+     * @param room   Der zu validierende Raum
+     * @param target Ziel-Etage
+     * @return Liste von Regelverletzungen (ggf. leer)
+     */
     public List<RuleViolation> validateRoom(Room room, Floor target) {
         return projectService.validateNewRoom(room, target);
     }
 
+
+    /**
+     * Fügt einen Raum dauerhaft dem Projekt hinzu (mit Undo/Redo-Unterstützung).
+     *
+     * @param room         Der Raum
+     * @param targetFloor  Ziel-Etage
+     */
     public void commitRoom(Room room, Floor targetFloor) {
         execute(new AddRoomCommand(projectService, room, targetFloor));
     }
 
-    public void removeRoom(Room room) {
-        execute(new RemoveRoomCommand(projectService, room));
-    }
 
-
-
-    
-
-
-    public List<RuleViolation> validateWall(Wall wall) {
-        return projectService.validateNewWall(wall);
-    }
-
-
-    public void commitWall(Wall wall) {
-        execute(new AddWallCommand(projectService, wall));
-    }
-
-
-    public void removeWall(Wall wall) {
-        execute(new RemoveWallCommand(projectService, wall));
-    }
-
-
-
-
-
-
+    /**
+     * Fügt ein Möbelobjekt einem Raum hinzu.
+     *
+     * @param furn Das Möbelobjekt
+     * @param r    Zielraum
+     */
     public void commitFurniture(PlanObject furn, Room r) {
         execute(new AddFurnitureCommand(projectService, furn, r));
         
     }
 
+
+    /**
+     * Entfernt ein Möbel- oder Planobjekt aus dem Projekt.
+     *
+     * @param furn Das zu entfernende Objekt
+     */
     public void removePlanObjekte(PlanObject furn) {
         execute(new RemoveFurnitureCommand(projectService, furn));
     }
 
+
+    /**
+     * Validiert ein Möbelobjekt hinsichtlich Platzierung und Regeln.
+     *
+     * @param object Möbel oder Wandobjekt
+     * @return Liste von Regelverletzungen
+     */
     public List<RuleViolation> validateFurniture(PlanObject object) {
         return projectService.validateFurniture(object);
     }
 
 
-
+    /**
+     * Fügt eine Etage dem Projekt hinzu.
+     *
+     * @param f Neue Etage
+     */
     public void commitFloor(Floor f) {
         execute(new AddFloorCommand(projectService, f));
         
     }
 
-    public void removeFloor(Floor f) {
-        execute(new RemoveFloorCommand(projectService, f));
-    }
 
-    /*public List<RuleViolation> validateFloor(Floor f) {
-        return projectService.validateFloor(f);
-    }*/
-
-
+    /**
+     * Führt einen Befehl aus (z. B. Hinzufügen oder Löschen), mit Undo/Redo-Unterstützung.
+     *
+     * @param command Der auszuführende Befehl
+     */
     public void execute(Command command) {
         projectService.execute(command);
     }
 
 
-
+    /**
+     * Zeigt eine Liste von Regelverletzungen in einem Dialogfenster an.
+     *
+     * @param violations Liste der Regelverletzungen
+     */
     public void showViolations(List<RuleViolation> violations) {
         if (violations == null || violations.isEmpty()) return;
 
@@ -138,6 +167,10 @@ public class MainController {
 
     }
 
+
+    /**
+     * Aktualisiert die Ansicht mit dem aktuellen Projektinhalt.
+     */
     public void refreshView() {
         if (canvasController != null && getCurrentProject() != null) {
             canvasController.setProject(getCurrentProject());
@@ -151,6 +184,12 @@ public class MainController {
     }
 
 
+    /**
+     * Setzt die Referenzen auf Canvas- und Toolbar-Controller.
+     *
+     * @param canvasController    Der Canvas-Controller
+     * @param toolBarController   Der Toolbar-Controller
+     */
     public void setControllers(CanvasController canvasController,ToolBarController toolBarController) {
         this.canvasController = canvasController;
         this.toolBarController = toolBarController;
@@ -158,43 +197,67 @@ public class MainController {
     }
 
 
-
+    /**
+     * Gibt das aktuell geladene Projekt zurück.
+     *
+     * @return Projektinstanz
+     */
     public Project getCurrentProject() {
         return projectService.getCurrentProject();
     }
 
 
+    /**
+     * Gibt den verwendeten ProjectService zurück.
+     *
+     * @return ProjectService-Instanz
+     */
     public ProjectService getProjectService() {
        return projectService;
     }
 
 
+    /**
+     * Aktualisiert eine visuelle Darstellung eines bestimmten Planobjekts im Canvas.
+     *
+     * @param furniture Planobjekt, das aktualisiert werden soll
+     */
     public void refreshNode(PlanObject furniture) {
        canvasController.getCanvas().refreshNode(furniture);
     }
 
 
-    /*public void placeWallObject(Type type) {
-        canvasController.placeWallObject(type);
-    }*/
-
-
+    /**
+     * Führt einen Undo-Schritt aus und aktualisiert die Ansicht.
+     */
     public void undo() {
         projectService.getCommandManager().undo();
         refreshView();
         
     }
+
+    /**
+     * Führt einen Redo-Schritt aus und aktualisiert die Ansicht.
+     */
     public void redo() {
         projectService.getCommandManager().redo();
         refreshView();
     }
 
 
+    /**
+     * Gibt den aktuell gesetzten ToolbarController zurück.
+     *
+     * @return ToolBarController oder null
+     */
     public ToolBarController getToolBarController() {
        return toolBarController;
     }
 
 
+    /**
+     * Aktualisiert die Anzeige der derzeit sichtbaren Etage.
+     */
     public void refreshFloor() {
         if (canvasController != null && getCurrentProject() != null) {
             canvasController.showFloor(canvasController.getCurrentFloorIndex());

@@ -1,6 +1,5 @@
 package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model;
 
-import java.util.UUID;
 
 public class FurnitureObject extends PlanObject {
     private boolean stackable;

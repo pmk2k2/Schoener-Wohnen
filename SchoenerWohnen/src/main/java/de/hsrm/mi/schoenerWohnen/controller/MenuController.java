@@ -14,15 +14,32 @@ import javafx.scene.image.WritableImage;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+
+/**
+ * Der MenuController verwaltet Benutzeraktionen aus der Menüleiste,
+ * z. B. das Erstellen, Öffnen, Speichern und Exportieren von Projekten.
+ */
 public class MenuController {
+
     private final Stage ownerStage;
     private final MainController mainController;
 
+
+    /**
+     * Erstellt einen neuen MenuController.
+     *
+     * @param ownerStage      Das Hauptfenster (Stage), für FileChooser-Dialoge.
+     * @param mainController  Der zentrale MainController des Programms.
+     */
     public MenuController(Stage ownerStage, MainController mainController) {
         this.ownerStage = ownerStage;
         this.mainController = mainController;
     }
 
+    /**
+     * Erstellt ein neues Projekt und fragt über einen Dialog nach dem Dateinamen.
+     * Setzt Dateiname und Pfad im Projekt und informiert die Konsole.
+     */
     public void newProject() {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Neues Projekt speichern unter...");
@@ -43,10 +60,17 @@ public class MenuController {
         }
     }
 
+
+    /**
+     * Erstellt ein neues Projekt mit einem Standardnamen ("New Project").
+     */
     public void onNewProject() {
         mainController.createNewProject("New Project");
     }
 
+    /**
+     * Speichert das aktuelle Projekt. Wenn kein Projekt existiert, wird ein Speicher-Dialog geöffnet.
+     */
     public void onSave() {
         var service = mainController.getProjectService();
 
@@ -75,6 +99,11 @@ public class MenuController {
         mainController.saveProject();
     }
 
+
+    /**
+     * Öffnet ein vorhandenes Projekt über einen Dateidialog.
+     * Das Projekt wird geladen und die Ansicht aktualisiert.
+     */
     public void onOpen() {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Projekt öffnen");
@@ -86,14 +115,28 @@ public class MenuController {
         }
     }
 
+
+    /**
+     * Führt einen Rückgängig-Schritt (Undo) aus.
+     */
     public void onUndo() {
         mainController.undo();
     }
 
+
+    /**
+     * Führt einen Wiederherstellen-Schritt (Redo) aus.
+     */
     public void onRedo() {
         mainController.redo();
     }
 
+
+    /**
+     * Öffnet einen Dialog zum Exportieren des aktuellen Canvas als PNG-Datei.
+     *
+     * @param canvas Das zu exportierende Canvas.
+     */
     public void onExport(CanvasPane canvas) {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Export als PNG");
@@ -106,6 +149,12 @@ public class MenuController {
         }
     }
 
+    /**
+     * Exportiert den Inhalt eines JavaFX-Node als PNG-Bilddatei.
+     *
+     * @param node        Der Node, der gerendert und exportiert werden soll.
+     * @param outputFile  Die Zieldatei (PNG).
+     */
     public void exportAsPng(Node node, File outputFile) {
         WritableImage image = node.snapshot(new SnapshotParameters(), null);
         try {

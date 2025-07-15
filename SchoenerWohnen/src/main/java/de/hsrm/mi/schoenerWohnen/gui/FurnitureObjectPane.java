@@ -100,15 +100,6 @@ public class FurnitureObjectPane extends Pane {
         return popup;
     }
 
-    private void togglePopup(Popup popup, Button button, double xOffset) {
-        if (!popup.isShowing()) {
-            Bounds bounds = button.localToScreen(button.getBoundsInLocal());
-            popup.show(button, bounds.getMinX() + xOffset, bounds.getMinY());
-        } else {
-            popup.hide();
-        }
-    }
-
     private void setIcon(Button button, String iconPath) {
         Image icon = new Image(getClass().getResourceAsStream(iconPath));
         ImageView view = new ImageView(icon);

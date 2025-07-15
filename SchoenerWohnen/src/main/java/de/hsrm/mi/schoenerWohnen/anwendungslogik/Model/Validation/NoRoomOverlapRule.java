@@ -7,10 +7,30 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 
+
+/**
+ * Regel zur Vermeidung von Raumüberschneidungen innerhalb derselben Etage
+ * oder unter nicht zugewiesenen (bodenlosen) Räumen.
+ * <p>
+ * Zwei Räume gelten als überlappend, wenn sich ihre Umrisse (Bounding Boxes)
+ * unter Berücksichtigung einer Toleranz schneiden.
+ */
 public class NoRoomOverlapRule implements Rule {
 
+
+    /** Minimale Differenz, unterhalb derer Räume noch als getrennt gelten. */
     private static final double TOLERANCE = 2.0;
 
+
+    /**
+     * Führt die Regelprüfung für alle Räume im Projekt durch.
+     * <p>
+     * Es wird sowohl innerhalb einzelner Etagen als auch bei nicht zugewiesenen Räumen
+     * geprüft, ob sich zwei Räume überlappen.
+     *
+     * @param project Das zu prüfende Projekt
+     * @return Liste aller Regelverletzungen (Raum-Überlappungen)
+     */
     @Override
     public List<RuleViolation> validate(Project project) {
         List<RuleViolation> violations = new ArrayList<>();
@@ -47,6 +67,14 @@ public class NoRoomOverlapRule implements Rule {
         return violations;
     }
 
+
+    /**
+     * Prüft, ob sich zwei Räume in ihrer Fläche überlappen.
+     *
+     * @param r1 Erster Raum
+     * @param r2 Zweiter Raum
+     * @return {@code true}, wenn sich die Räume überschneiden
+     */
     private boolean overlaps(Room r1, Room r2) {
         return r1.getLeft()   < r2.getRight()  - TOLERANCE &&
                r1.getRight()  > r2.getLeft()   + TOLERANCE &&

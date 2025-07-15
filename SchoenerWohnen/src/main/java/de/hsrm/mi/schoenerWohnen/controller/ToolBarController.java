@@ -16,7 +16,6 @@ public class ToolBarController {
     private final ToolBarPane view;
     private final Runnable toggleFurniturePane;
     private final Consumer<ToolType> currentToolSetter;
-    private final Runnable onDeleteSelected;
     private final CanvasController canvasController;
     private boolean furniturePaneVisible = false;
     MainController mainController;
@@ -39,14 +38,14 @@ public class ToolBarController {
             CanvasController canvasController, MainController mainController) {
         this.view = view;
         this.currentToolSetter = currentToolSetter;
-        this.onDeleteSelected = onDeleteSelected;
         this.toggleFurniturePane = toggleFurniturePane;
         this.canvasController = canvasController;
         this.mainController = mainController;
 
         initListeners();
-        updateFloorNavigationButtons(); // initialize button states
+        updateFloorNavigationButtons();
     }
+
 
     /**
      * Verbindet die Buttons mit ihrer Funktion.
@@ -80,12 +79,6 @@ public class ToolBarController {
             view.wallMenu.show(view.wallDropdownButton, Side.BOTTOM, 0, 0);
         });
 
-        view.wallButton.setOnAction(e -> {
-            view.resetToolButtonStyles();
-            view.grundrissDropButton.getStyleClass().add("active-tool");
-            currentToolSetter.accept(ToolType.WALL);
-            view.updateGrundrissIcon("/img/icons/Wall.png");
-        });
 
         view.raumButton.setOnAction(e -> {
             view.resetToolButtonStyles();
@@ -101,12 +94,6 @@ public class ToolBarController {
             currentToolSetter.accept(ToolType.FLOOR);
         });
 
-        view.socketButton.setOnAction(e -> {
-            view.resetToolButtonStyles();
-            view.wallDropdownButton.getStyleClass().add("active-tool");
-            view.updateDoorWindowSteckdoseIcon("/img/icons/Steckdose.png");
-            currentToolSetter.accept(ToolType.SOCKET);
-        });
 
         view.furnitureButton.setOnAction(e -> {
             furniturePaneVisible = !furniturePaneVisible;
@@ -146,11 +133,11 @@ public class ToolBarController {
         });
     }
 
+
     /**
      * Aktiviert oder deaktiviert die Etagen-Buttons,
      * je nachdem, ob es eine vorherige oder nächste Etage gibt.
      */
-
     public void updateFloorNavigationButtons() {
         int total = mainController.getCurrentProject().getFloors().size();
         int index = canvasController.getCurrentFloorIndex();

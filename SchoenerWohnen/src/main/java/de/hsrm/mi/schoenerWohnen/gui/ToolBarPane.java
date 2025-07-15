@@ -2,13 +2,18 @@ package de.hsrm.mi.schoenerWohnen.gui;
 
 import java.util.List;
 
+import javafx.geometry.Side;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.CustomMenuItem;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class ToolBarPane extends Pane {
 
@@ -21,19 +26,25 @@ public class ToolBarPane extends Pane {
 
     public final MenuItem etageButton = new MenuItem("Etage");
     public final MenuItem raumButton = new MenuItem("Raum");
-    public final MenuItem wallButton = new MenuItem("Wand");
+    public final CustomMenuItem wallButton;
 
     public final MenuItem doorButton = new MenuItem("Tür");
     public final MenuItem windowButton = new MenuItem("Fenster");
-    public final MenuItem socketButton = new MenuItem("Steckdose");
+    public final CustomMenuItem socketButton;
 
-    public final ContextMenu grundrissMenu = new ContextMenu(etageButton, raumButton, wallButton);
-    public final ContextMenu wallMenu = new ContextMenu(doorButton, windowButton, socketButton);
+    public final ContextMenu grundrissMenu;
+    public final ContextMenu wallMenu;
 
     public final Button prevFloorButton = new Button("⬇ Etage");
     public final Button nextFloorButton = new Button("⬆ Etage");
 
     public ToolBarPane() {
+        wallButton   = createComingSoonItem("Wand");
+        socketButton = createComingSoonItem("Steckdose");
+
+        grundrissMenu = new ContextMenu(etageButton, raumButton, wallButton);
+        wallMenu      = new ContextMenu(doorButton, windowButton, socketButton);
+
         this.getStyleClass().add("pane-style");
 
         styleIconButton(selectButton, "/img/icons/Cursor.png");
@@ -65,6 +76,31 @@ public class ToolBarPane extends Pane {
                 nextFloorButton,
                 prevFloorButton);
         getChildren().add(buttons);
+
+        grundrissDropButton.setOnMouseClicked(e -> {
+            if (!grundrissMenu.isShowing()) {
+                grundrissMenu.show(grundrissDropButton, Side.RIGHT, 0, 0);
+            }
+        });
+
+        wallDropdownButton.setOnMouseClicked(e -> {
+            if (!wallMenu.isShowing()) {
+                wallMenu.show(wallDropdownButton, Side.RIGHT, 0, 0);
+            }
+        });
+    }
+
+    private CustomMenuItem createComingSoonItem(String text) {
+        Label lbl = new Label(text);
+        lbl.setOpacity(0.5);                
+        Tooltip tooltip = new Tooltip("coming soon");
+        tooltip.setShowDelay(Duration.ZERO);
+        Tooltip.install(lbl, tooltip);
+
+
+        CustomMenuItem item = new CustomMenuItem(lbl);
+        item.setDisable(false);
+        return item;
     }
 
     private void styleIconButton(Button button, String iconPath) {

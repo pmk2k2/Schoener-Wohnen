@@ -6,10 +6,25 @@ import java.util.List;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 
+
+/**
+ * Regel zur Vermeidung von Wandüberschneidungen im Projekt.
+ * <p>
+ * Diese Regel erkennt, ob sich zwei Wände geometrisch überschneiden
+ * (nicht nur berühren). Überschneidungen werden als {@link RuleViolation} gemeldet.
+ */
 public class NoWallOverlapRule implements Rule {
 
+    /** Toleranz zur numerischen Stabilisierung von Kreuzungstests */
     private static final double TOLERANCE = 2.0;
 
+
+    /**
+     * Führt die Regelprüfung auf Wandüberschneidungen im übergebenen Projekt durch.
+     *
+     * @param project Das zu überprüfende Projekt
+     * @return Liste aller festgestellten Regelverletzungen
+     */
     @Override
     public List<RuleViolation> validate(Project project) {
         List<RuleViolation> violations = new ArrayList<>();
@@ -30,6 +45,14 @@ public class NoWallOverlapRule implements Rule {
         return violations;
     }
 
+
+    /**
+     * Prüft, ob sich zwei Wände geometrisch schneiden.
+     *
+     * @param w1 Erste Wand
+     * @param w2 Zweite Wand
+     * @return {@code true}, wenn sich die Wände schneiden
+     */
     private boolean intersects(Wall w1, Wall w2) {
         double x1 = w1.getStartX(), y1 = w1.getStartY();
         double x2 = w1.getEndX(),   y2 = w1.getEndY();
@@ -39,6 +62,20 @@ public class NoWallOverlapRule implements Rule {
         return linesIntersect(x1, y1, x2, y2, x3, y3, x4, y4);
     }
 
+
+    /**
+     * Geometrischer Kreuzungstest zweier Liniensegmente unter Berücksichtigung einer Toleranz.
+     *
+     * @param x1 Startpunkt Linie 1 (x)
+     * @param y1 Startpunkt Linie 1 (y)
+     * @param x2 Endpunkt Linie 1 (x)
+     * @param y2 Endpunkt Linie 1 (y)
+     * @param x3 Startpunkt Linie 2 (x)
+     * @param y3 Startpunkt Linie 2 (y)
+     * @param x4 Endpunkt Linie 2 (x)
+     * @param y4 Endpunkt Linie 2 (y)
+     * @return {@code true}, wenn sich die Linien schneiden
+     */
     private boolean linesIntersect(double x1, double y1, double x2, double y2,
                                    double x3, double y3, double x4, double y4) {
 

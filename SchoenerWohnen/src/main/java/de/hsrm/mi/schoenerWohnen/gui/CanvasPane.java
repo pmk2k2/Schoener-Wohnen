@@ -7,12 +7,19 @@ import java.util.Map;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FurnitureNode;
 import de.hsrm.mi.schoenerWohnen.gui.comp.WallObjectNode;
+import javafx.beans.property.DoubleProperty;
+import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 
 public class CanvasPane extends Pane {
 
@@ -111,4 +118,52 @@ public class CanvasPane extends Pane {
         this.floorLabel.setText(name);
     }
 
+
+    public void showError(String msg) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Fehler");
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+
+    public boolean showFloorSizeDialog(DoubleProperty width, DoubleProperty height) {
+        Dialog<ButtonType> dlg = new Dialog<>();
+        dlg.setTitle("Neue Etage");
+        dlg.setHeaderText("Breite und Höhe der Etage angeben");
+
+        TextField tfWidth = new TextField("800");
+        TextField tfHeight = new TextField("600");
+
+        VBox box = new VBox(10,
+                new Label("Breite (px):"), tfWidth,
+                new Label("Höhe (px):"), tfHeight);
+        box.setPadding(new Insets(20));
+        dlg.getDialogPane().setContent(box);
+        dlg.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        if (dlg.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK)
+            return false;
+
+        try {
+            double w = Double.parseDouble(tfWidth.getText());
+            double h = Double.parseDouble(tfHeight.getText());
+            if (w <= 0 || h <= 0)
+                throw new NumberFormatException();
+            width.set(w);
+            height.set(h);
+            return true;
+        } catch (NumberFormatException ex) {
+            showError("Bitte gültige Zahlen > 0 eingeben.");
+            return false;
+        }
+    }
+
+    public boolean confirmDeleteFloor() {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION,
+            "Alle Räume, Möbel und Wände dieser Etage werden gelöscht.",
+            ButtonType.OK, ButtonType.CANCEL);
+        a.setTitle("Etage löschen?");
+        return a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
 }
