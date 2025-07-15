@@ -23,20 +23,14 @@ import de.hsrm.mi.schoenerWohnen.gui.comp.WallNode;
 import de.hsrm.mi.schoenerWohnen.gui.comp.WallObjectNode;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
-import javafx.geometry.Insets;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.TransferMode;
-import javafx.scene.layout.VBox;
 
 /**
  * Controller-Klasse zur Verwaltung der Zeichenfläche (Canvas) für die Planung von Räumen, Etagen, Wänden und Objekten.
@@ -435,14 +429,22 @@ public class CanvasController {
             makeSelectable(rn);
             canvas.getChildren().add(rn);
             canvas.registerNode(rn, room);
+
             for (WallNode wn : rn.getWallNodes()) {
                 canvas.registerNode(wn, wn.getWall());
             }
+
             for (FurnitureObject fo : room.getFurnitureObjects()) {
                 FurnitureNode node = new FurnitureNode(fo, mainController);
                 makeSelectable(node);
                 canvas.getChildren().add(node);
                 canvas.registerNode(node, fo);
+            }
+
+            for (WallObject wo : room.getWallObjects()) {
+                WallObjectNode won = new WallObjectNode(wo, mainController);
+                canvas.getChildren().add(won);
+                canvas.registerNode(won, wo);
             }
         }
 

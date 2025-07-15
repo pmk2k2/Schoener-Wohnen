@@ -26,9 +26,6 @@ public class Project {
         this.walls = new ArrayList<>();
     }
 
-
-
-
     public List<PlanObject> getPlanObjects() {
         return floors.stream()
                     .flatMap(f -> f.getFurnitureObjects().stream())
@@ -83,7 +80,7 @@ public class Project {
 
     public List<Room> getRooms() {
         List<Room> all = new ArrayList<>(rooms);
-        floors.forEach(fl -> all.addAll(fl.getRooms()));
+        if (!floors.isEmpty()) floors.forEach(fl -> all.addAll(fl.getRooms()));
         return all;
     }
 

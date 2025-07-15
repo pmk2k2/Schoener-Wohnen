@@ -47,12 +47,11 @@ public class WallObjectNode extends Pane {
     }
 
     private Line drawDoor() {
-        Line doorLine = new Line(0, 0, 35, 35); // diagonale Linie als Türsymbol
+        Line doorLine = new Line(0, 0, 35, 35);
         doorLine.getStrokeDashArray().addAll(5d, 5d);
         doorLine.setStroke(Color.BLACK);
         doorLine.setStrokeWidth(3.0);
 
-        // Positionierung der Tür auf der Wand
         Wall wall = model.getWall();
         if (wall == null) return null;
 
@@ -69,24 +68,17 @@ public class WallObjectNode extends Pane {
         setLayoutX(px);
         setLayoutY(py);
 
-        // Wand-Richtung erkennen (nur wichtig für Rotation)
         double angleDeg;
         if (Math.abs(dx) > Math.abs(dy)) {
-            // horizontale Wand
             if (dx > 0) {
-                // untere Wand → Tür zeigt nach oben
                 angleDeg = 90;
             } else {
-                // obere Wand → Tür zeigt nach unten
                 angleDeg = -90;
             }
         } else {
-            // vertikale Wand
             if (dy > 0) {
-                // rechte Wand → Tür zeigt nach links
                 angleDeg = 180;
             } else {
-                // linke Wand → Tür zeigt nach rechts (unverändert)
                 angleDeg = 0;
             }
         }
@@ -100,7 +92,6 @@ public class WallObjectNode extends Pane {
     public void refreshFromModel() {
         Wall wall = model.getWall();
         if (wall == null) {
-            // Fallback – suche Wand ggf. anhand ID, aber lieber: wall IMMER setzen
             wall = mainController.getProjectService().getCurrentProject().getWalls().stream()
                     .filter(w -> w.getId().equals(model.getWallId()))
                     .findFirst().orElse(null);
@@ -128,18 +119,14 @@ public class WallObjectNode extends Pane {
         Wall wall = model.getWall();
         if (wall == null) return;
 
-        // Absolute Position der Maus berechnen
         double mouseX = e.getSceneX();
         double mouseY = e.getSceneY();
 
-        // Koordinaten relativ zur Szene
         Point2D scenePoint = new Point2D(mouseX, mouseY);
         Point2D localPoint = getParent().sceneToLocal(scenePoint);
 
-        // Offset entlang der Wand berechnen
         double offset = computeOffsetAlongWall(wall, localPoint.getX(), localPoint.getY());
 
-        // Begrenzen auf Wandlänge
         double wallLength = Math.hypot(
             wall.getEndX() - wall.getStartX(),
             wall.getEndY() - wall.getStartY()

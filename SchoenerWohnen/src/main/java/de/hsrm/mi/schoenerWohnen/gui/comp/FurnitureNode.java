@@ -27,7 +27,7 @@ public class FurnitureNode extends Pane {
     private double dragStartX, dragStartY;
     private int    oldModelX,  oldModelY;
     public final Button rotateButton = new javafx.scene.control.Button("↻");
-    private boolean rotatePointerDown;      // ① Merker
+    private boolean rotatePointerDown;
     MainController mainController;
 
 
@@ -50,18 +50,17 @@ public class FurnitureNode extends Pane {
 
         getChildren().add(view);
 
-        // 🟢 Button-Stil und Position
         rotateButton.setText("↻");
         rotateButton.setStyle("-fx-background-color: white; -fx-border-color: gray; -fx-font-size: 14px;");
-        rotateButton.setVisible(false); // erst sichtbar bei Bedarf
-        rotateButton.setPickOnBounds(true); // wichtig
-        rotateButton.setMouseTransparent(false); // sicherheitshalber
+        rotateButton.setVisible(false); 
+        rotateButton.setPickOnBounds(true); 
+        rotateButton.setMouseTransparent(false); 
 
         rotateButton.addEventFilter(MouseEvent.MOUSE_PRESSED, ev -> {
-            rotatePointerDown = true;        // ② Klick startet
+            rotatePointerDown = true;
         });
         rotateButton.addEventFilter(MouseEvent.MOUSE_RELEASED, ev -> {
-            rotatePointerDown = false;       // ③ Klick beendet
+            rotatePointerDown = false;
         });
 
         rotateButton.setOnAction(ev -> {
@@ -92,7 +91,7 @@ public class FurnitureNode extends Pane {
             // 5) Validierung
             List<RuleViolation> v = mainController.validateFurniture(model);
             if (!v.isEmpty()) {
-                // ↩️  Rollback – alles zurücksetzen
+
                 model.setRotation(oldRot);
                 model.setBreite(oldW);
                 model.setLaenge(oldL);
@@ -103,7 +102,6 @@ public class FurnitureNode extends Pane {
                 return;
             }
 
-            // 6) Undo/Redo erfassen (falls du ein Rotate-Command hast, sonst Move + Resize)
             mainController.getProjectService().execute(
                 new MoveFurnitureCommand(
                     mainController.getProjectService(),
@@ -113,15 +111,13 @@ public class FurnitureNode extends Pane {
                 )
             );
 
-            // 7) View und Pane-Größe an die neuen Maße anpassen
             refreshFromModel();
-            showRotateButton(true); // Button sichtbar lassen
+            showRotateButton(true);
             ev.consume();
         });
 
 
-        // 🟢 Lege FurnitureNode größer an als das Bild, damit Platz für Button ist
-        double padding = 20; // extra Fläche für Button
+        double padding = 20; 
         double paneWidth = view.getFitWidth() + padding;
         double paneHeight = view.getFitHeight() + padding;
 
@@ -130,12 +126,11 @@ public class FurnitureNode extends Pane {
         setMaxSize(paneWidth, paneHeight);
 
 
-        // 📌 Button rechts oben positionieren, sichtbar innerhalb des Panes
-        rotateButton.setLayoutX(paneWidth - 25); // Abstand von rechts
-        rotateButton.setLayoutY(5);              // Abstand von oben
+        rotateButton.setLayoutX(paneWidth - 25);
+        rotateButton.setLayoutY(5);
 
         getChildren().add(rotateButton);
-        rotateButton.toFront(); // falls andere Elemente ihn überdecken
+        rotateButton.toFront();
 
         setPickOnBounds(true);
         setRotate(model.getRotation());
@@ -154,7 +149,7 @@ public class FurnitureNode extends Pane {
         
         
         addEventHandler(MouseEvent.MOUSE_PRESSED, ev -> {
-            if (fromRotateButton(ev)) return;          // ← НЕ трогаем события кнопки
+            if (fromRotateButton(ev)) return; 
             if (!ev.isPrimaryButtonDown()) return;
         
             dragStartX = ev.getSceneX();
@@ -211,15 +206,13 @@ public class FurnitureNode extends Pane {
 
             List<RuleViolation> v = isFurnitureValid();
             if (!v.isEmpty()) {
-                /*  ▼▼  vollständiger Roll-back  ▼▼  */
                 model.setPosition(oldPos);
 
-                /* ---   Zuordnung zurückstellen   --- */          // NEW
-                if (oldRoom != newRoom) {                          // NEW
+                if (oldRoom != newRoom) {
                     if (newRoom != null) newRoom.removePlanObject(model);
                     if (oldRoom != null) oldRoom.addPlanObject(model);
                     else                 model.setRoomId(null);
-                }                                                  // NEW
+                } 
 
                 setTranslateX(0); setTranslateY(0);
                 refreshFromModel();
@@ -227,7 +220,6 @@ public class FurnitureNode extends Pane {
                 return;
             }
 
-            // ✅ Änderungen übernehmen
             mainController.getProjectService().execute(new MoveFurnitureCommand(
                 mainController.getProjectService(), model,
                 oldPos.getX(), oldPos.getY(), newX, newY
@@ -235,17 +227,14 @@ public class FurnitureNode extends Pane {
 
             
             
-            // 6) UI-Translation zurücksetzen und Ansicht aktualisieren
             setTranslateX(0);
             setTranslateY(0);
             refreshFromModel();
 
             if (model.isStackable()) {
-                /*  →  Dies ist der Tisch:  nach vorn holen                     */
                 this.toFront();
             } else {
-                /*  →  Dies ist der Stuhl:  den (einen) Tisch vorn lassen,
-                    damit der Stuhl darunter bleibt                         */
+
                 getParent().lookupAll("*").stream()
                     .filter(n -> n instanceof FurnitureNode fn
                             && fn.getModel().isStackable())
@@ -257,10 +246,8 @@ public class FurnitureNode extends Pane {
     }
 
 
-    /* вспомогательная проверка */
     private boolean fromRotateButton(MouseEvent ev) {
         Node t = (Node) ev.getTarget();
-        // сам rotateButton или любой его потомок
         while (t != null) {
             if (t instanceof ButtonBase) return true;
             t = t.getParent();
@@ -284,7 +271,7 @@ public class FurnitureNode extends Pane {
         return violations;
     }
 
-    private @Nullable Room findRoomFor(Coordinate pos) {  // kopiert aus CanvasCtrl
+    private @Nullable Room findRoomFor(Coordinate pos) {
         Project p = mainController.getProjectService().getCurrentProject();
         if (p == null) return null;
 
@@ -295,6 +282,6 @@ public class FurnitureNode extends Pane {
                 return r;
             }
         }
-        return null;   // kein Raum gefunden
+        return null;
     }
 }

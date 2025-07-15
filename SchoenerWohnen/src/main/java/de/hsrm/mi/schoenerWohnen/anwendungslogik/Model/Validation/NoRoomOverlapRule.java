@@ -35,7 +35,7 @@ public class NoRoomOverlapRule implements Rule {
     public List<RuleViolation> validate(Project project) {
         List<RuleViolation> violations = new ArrayList<>();
 
-        // 1. Alle Etagen separat prüfen
+        // 1. Innerhalb jeder Etage prüfen, ob sich Räume überlappen
         for (Floor floor : project.getFloors()) {
             List<Room> rooms = floor.getRooms();
             for (int i = 0; i < rooms.size(); i++) {
@@ -50,8 +50,10 @@ public class NoRoomOverlapRule implements Rule {
             }
         }
 
+        List<Room> orphanRooms = project.getRooms();
+
+        // 2a. Wenn KEINE Etage existiert: orphan-Räume dürfen sich nicht überlappen
         if (project.getFloors().isEmpty()) {
-            List<Room> orphanRooms = project.getRooms();
             for (int i = 0; i < orphanRooms.size(); i++) {
                 for (int j = i + 1; j < orphanRooms.size(); j++) {
                     Room r1 = orphanRooms.get(i);
@@ -60,6 +62,20 @@ public class NoRoomOverlapRule implements Rule {
                         String msg = "Raum überlappt mit anderem (nicht zugewiesenem) Raum";
                         violations.add(new RuleViolation(msg, r1, r2));
                     }
+                }
+            }
+        }
+
+        // 2b. Wenn mind. eine Etage existiert: orphan-Räume müssen vollständig in eine Etage passen
+        else {
+            for (Room orphanRoom : orphanRooms) {
+                boolean insideAnyFloor = project.getFloors().stream()
+                        .anyMatch(floor -> isInside(floor, orphanRoom));
+
+                if (!insideAnyFloor) {
+                    violations.add(new RuleViolation(
+                        "Raum liegt außerhalb aller Etagen", orphanRoom
+                    ));
                 }
             }
         }
@@ -80,5 +96,12 @@ public class NoRoomOverlapRule implements Rule {
                r1.getRight()  > r2.getLeft()   + TOLERANCE &&
                r1.getTop()    < r2.getBottom() - TOLERANCE &&
                r1.getBottom() > r2.getTop()    + TOLERANCE;
+    }
+
+    private boolean isInside(Floor floor, Room room) {
+        return room.getLeft()   >= floor.getX() &&
+            room.getTop()    >= floor.getY() &&
+            room.getRight()  <= floor.getX() + floor.getWidth() &&
+            room.getBottom() <= floor.getY() + floor.getHeight();
     }
 }

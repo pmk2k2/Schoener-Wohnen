@@ -3,11 +3,13 @@ package de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 
 /**
  * Regel zur Vermeidung von ungültigen Positionierungen von Möbelobjekten.
@@ -83,6 +85,21 @@ public class NoFurnitureOverlapRule implements Rule {
                 }
             }
         }
+
+        List<WallObject> wallObjects = project.getRooms().stream()
+            .flatMap(room -> room.getWallObjects().stream())
+            .collect(Collectors.toList());
+
+        for (FurnitureObject f : furn) {
+            for (WallObject wo : wallObjects) {
+                if (intersectsWallObject(wo, f)) {
+                    violations.add(new RuleViolation(
+                        "Möbel überschneidet sich mit einem Wandobjekt (z. B. Tür oder Fenster)",
+                        wo, f));
+                }
+            }
+        }
+
 
         return violations;
     }
@@ -175,6 +192,66 @@ public class NoFurnitureOverlapRule implements Rule {
 
         return ua >= 0.0 && ua <= 1.0 && ub >= 0.0 && ub <= 1.0;
     }
+
+
+    /**
+     * Prüft, ob ein Wandobjekt mit einem Möbel kollidiert.
+     */
+    private boolean intersectsWallObject(WallObject wo, FurnitureObject f) {
+        Wall wall = wo.getWall();
+        if (wall == null) return false;
+
+        // Wandsegment
+        double wx1 = wall.getStartX();
+        double wy1 = wall.getStartY();
+        double wx2 = wall.getEndX();
+        double wy2 = wall.getEndY();
+
+        // Richtung der Wand (normiert)
+        double dx = wx2 - wx1;
+        double dy = wy2 - wy1;
+        double length = Math.hypot(dx, dy);
+        if (length == 0) return false;
+
+        double nx = dx / length;
+        double ny = dy / length;
+
+        // Senkrecht zur Wand (für Höhe)
+        double perpX = -ny;
+        double perpY = nx;
+
+        // Mittelpunkt des WallObject entlang der Wand
+        double px = wx1 + wo.getOffset() * nx;
+        double py = wy1 + wo.getOffset() * ny;
+
+        // Rechteckkoordinaten des WallObject (z. B. Tür)
+        double halfWidth = 60 / 2.0;
+        double halfHeight = 60 / 2.0;
+
+        // 4 Ecken des WallObjects berechnen
+        double x1 = px - halfWidth * nx - halfHeight * perpX;
+        double y1 = py - halfWidth * ny - halfHeight * perpY;
+        double x2 = px + halfWidth * nx + halfHeight * perpX;
+        double y2 = py + halfWidth * ny + halfHeight * perpY;
+
+        // Bounding Box für WallObject (vereinfachte Annäherung)
+        double wallMinX = Math.min(x1, x2);
+        double wallMaxX = Math.max(x1, x2);
+        double wallMinY = Math.min(y1, y2);
+        double wallMaxY = Math.max(y1, y2);
+
+        // Möbelrechteck
+        double fx1 = f.getPosition().getX();
+        double fy1 = f.getPosition().getY();
+        double fx2 = fx1 + f.getBreite();
+        double fy2 = fy1 + f.getLaenge();
+
+        // Rechteckkollision prüfen
+        return fx1 < wallMaxX && fx2 > wallMinX &&
+            fy1 < wallMaxY && fy2 > wallMinY;
+    }
+
+
 
     
 }

@@ -1,11 +1,15 @@
 package de.hsrm.mi.schoenerWohnen.gui.comp;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Coordinate;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Validation.RuleViolation;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveRoomCommand;
@@ -23,8 +27,11 @@ public class RoomNode extends Pane {
     private final MainController mainController;
     private final WallNode[] wn = new WallNode[4]; // N, E, S, W
     private final Circle[] handle = new Circle[4];
+    private final Map<FurnitureObject, Coordinate> furnitureBackup = new HashMap<>();
+    private final Map<WallObject, Double> wallObjectBackup = new HashMap<>();
 
     private double dragStartX, dragStartY;
+    private double oldDragStartX, oldDragStartY;
     double dx, dy;
     private boolean dragging = false;
     private double oldLeft, oldTop, oldRight, oldBottom;
@@ -105,7 +112,6 @@ public class RoomNode extends Pane {
                     restoreRoomCoordinates();
                     syncWallsAndHandles();
                 } else {
-                // Command mit altem und neuem Rechteck ausführen
                 mainController.execute(
                   new ResizeRoomCommand(
                     mainController.getProjectService(),
@@ -127,13 +133,15 @@ public class RoomNode extends Pane {
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
                 backupRoomCoordinates();
-                dragging = false;            // Reset vor jedem neuen Drag‐Zyklus
+                backupFurniturePositions();
+                backupWallObjectOffsets();
+                dragging = false;
                 e.consume();
 
             });
 
             w.setOnMouseDragged(e -> {
-                dragging = true;             // Sobald hier einmal reinkommt, war es ein Drag
+                dragging = true;
                 dx = e.getSceneX() - dragStartX;
                 dy = e.getSceneY() - dragStartY;
                 room.move(dx, dy);
@@ -147,26 +155,25 @@ public class RoomNode extends Pane {
 
             w.setOnMouseReleased(e -> {
                 if (!dragging) {
-                    // war kein Drag, nur ein Klick → nix tun
                     e.consume();
                     return;
                 }
 
-                // 1) Gesamtes Delta ermitteln
                 double totalDx = room.getLeft() - oldLeft;
                 double totalDy = room.getTop()  - oldTop;
 
                 if (!isRoomValid()) {
-                    // reset
                     restoreRoomCoordinates();
+                    restoreFurniturePositions();
+                    restoreWallObjectOffsets();
                     syncWallsAndHandles();
+
                 } else {
                     mainController.execute(new MoveRoomCommand(
                         mainController.getProjectService(),
                         room,
                         totalDx, totalDy
                     ));
-
 
                     syncWallsAndHandles();
                     e.consume();
@@ -191,6 +198,7 @@ public class RoomNode extends Pane {
         }
     }
 
+
     private void backupRoomCoordinates() {
         oldLeft = room.getLeft();
         oldTop = room.getTop();
@@ -203,8 +211,38 @@ public class RoomNode extends Pane {
         room.resize(oldLeft, oldTop, oldRight, oldBottom);
     }
 
+    private void backupFurniturePositions() {
+        furnitureBackup.clear();
+        for (FurnitureObject f : room.getFurnitureObjects()) {
+            Coordinate pos = f.getPosition();
+            furnitureBackup.put(f, new Coordinate(pos.getX(), pos.getY()));
+        }
+    }
+
+    private void restoreFurniturePositions() {
+        for (Map.Entry<FurnitureObject, Coordinate> entry : furnitureBackup.entrySet()) {
+            entry.getKey().setPosition(entry.getValue());
+            mainController.refreshNode(entry.getKey());
+        }
+    }
+
+    private void backupWallObjectOffsets() {
+        wallObjectBackup.clear();
+        for (WallObject wo : room.getWallObjects()) {
+            wallObjectBackup.put(wo, wo.getOffset());
+        }
+    }
+
+    private void restoreWallObjectOffsets() {
+        for (Map.Entry<WallObject, Double> entry : wallObjectBackup.entrySet()) {
+            entry.getKey().setOffset(entry.getValue());
+            mainController.refreshNode(entry.getKey());
+        }
+    }
+
+
     private boolean isRoomValid() {
-        Floor floor = mainController.getProjectService()     
+        Floor floor = mainController.getProjectService()
                             .getCurrentProject()
                             .getFloors()
                             .stream()
@@ -212,7 +250,11 @@ public class RoomNode extends Pane {
                             .findFirst()
                             .orElse(null);
 
-        var violations = mainController.validateRoom(room, floor);
+        List<RuleViolation> violations = new ArrayList<>(mainController.validateRoom(room, floor));
+
+        if (floor != null && !isInside(floor, room)) {
+            violations.add(new RuleViolation("Raum liegt außerhalb der Etage", room));
+        }
 
         if (!violations.isEmpty()) {
             mainController.showViolations(violations);
@@ -220,6 +262,15 @@ public class RoomNode extends Pane {
         }
         return true;
     }
+
+    public static boolean isInside(Floor floor, Room room) {
+        return room.getLeft()   >= floor.getX() &&
+            room.getTop()    >= floor.getY() &&
+            room.getRight()  <= floor.getX() + floor.getWidth() &&
+            room.getBottom() <= floor.getY() + floor.getHeight();
+    }
+
+
 
     private void syncWallsAndHandles() {
         for (WallNode w : wn) w.syncWithModel();

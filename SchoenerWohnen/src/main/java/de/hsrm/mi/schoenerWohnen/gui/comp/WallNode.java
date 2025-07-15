@@ -53,7 +53,7 @@ public class WallNode extends Pane {
             if (e.isPrimaryButtonDown()) {
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
-                backupWallCoordinates();  // store old for MoveCommand
+                backupWallCoordinates();
                 e.consume();
             }
         });

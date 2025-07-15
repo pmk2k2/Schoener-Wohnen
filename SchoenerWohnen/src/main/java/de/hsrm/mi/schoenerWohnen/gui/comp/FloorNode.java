@@ -5,6 +5,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
 import javafx.scene.Cursor;
@@ -23,7 +24,7 @@ public class FloorNode extends Pane {
 
     private double dragStartX, dragStartY;
     private double originalWidth, originalHeight;
-    private boolean dragging = false;     // <-- добавляем поле
+    private boolean dragging = false;
 
 
     public FloorNode(Floor floor, MainController mainController) {
@@ -62,49 +63,48 @@ public class FloorNode extends Pane {
         resizeHandle.setCenterY(rectangle.getHeight());
     }
 
-    /**  Драг-энд-дроп всей этажной плоскости.
- *  ▫ Передвигаем сам FloorNode + все связанные модели (комнаты/стены/мебель).
- *  ▫ ПЕРЕРИСОВКУ (mainController.refreshFloor()) вызываем ТОЛЬКО на
- *    RELEASE – так перемещать этаж будет легко и без «тормозов».             */
+
     private void setupDragging() {
 
-        setOnMousePressed(e -> {                      // ▶️ старт
+        setOnMousePressed(e -> {
             dragStartX = e.getSceneX();
             dragStartY = e.getSceneY();
-            dragging   = false;            // каждый раз заново
+            dragging   = false;
         });
 
-        setOnMouseDragged(e -> {                     // 🟢 во время перемещения
+        setOnMouseDragged(e -> {
             double dx = e.getSceneX() - dragStartX;
             double dy = e.getSceneY() - dragStartY;
             if (dx == 0 && dy == 0) return;
 
             dragging = true; 
 
-            /* 1. сам прямоугольник этажа */
             setLayoutX(getLayoutX() + dx);
             setLayoutY(getLayoutY() + dy);
             floor.setPosition(getLayoutX(), getLayoutY());
 
-            /* 2. модельные объекты на этаже */
-            for (Room r : floor.getRooms()) { 
+            for (Room r : floor.getRooms()) {
                 r.move(dx, dy);
-                for (PlanObject fo :  r.getPlanObjects()) {
-                Coordinate p = fo.getPosition();
-                fo.setPosition(new Coordinate(p.getX() + (int) dx,
-                                            p.getY() + (int) dy));
-                                            
+                for (PlanObject fo : r.getPlanObjects()) {
+                    Coordinate p = fo.getPosition();
+                    fo.setPosition(new Coordinate(p.getX() + (int) dx, p.getY() + (int) dy));
+                }
             }
-            }           
-            for (Wall w : floor.getWalls())           w.update(
+
+            for (Wall w : floor.getWalls()) {
+                w.update(
                     w.getStartX() + dx, w.getStartY() + dy,
-                    w.getEndX()   + dx, w.getEndY()   + dy);
+                    w.getEndX()   + dx, w.getEndY()   + dy
+                );
+            }
+
+            for (Room r : floor.getRooms()) {
+                for (WallObject wo : r.getWallObjects()) {
+                    mainController.refreshNode(wo);
+                }
+            }
 
             
-
-            /* 3. лёгкий сдвиг соответствующих узлов-детей на Canvas.
-                (GUI-обёртки RoomNode/FurnitureNode уже висят на том же
-                родительском Pane, поэтому просто «тянем» их вместе)           */
             getParent().getChildrenUnmodifiable().forEach(n -> {
                 Object m = ((CanvasPane) getParent()).getModelMap().get(n);
                 if (m == null) return;
@@ -122,9 +122,8 @@ public class FloorNode extends Pane {
 
         setOnMouseReleased(e -> {
             if (dragging) {
-                /* heavy refresh один раз по окончании real drag */
                 mainController.refreshFloor();
-                e.consume();               // не нужен MouseClicked при drag
+                e.consume();
             }
         });
     }
