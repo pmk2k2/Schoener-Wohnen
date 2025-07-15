@@ -20,6 +20,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Project;
 
 public class FileProjectRepository implements ProjectRepository {
@@ -28,6 +29,7 @@ public class FileProjectRepository implements ProjectRepository {
 
     public FileProjectRepository() {
         this.gson = new GsonBuilder()
+            .registerTypeAdapter(PlanObject.class, new PlanObjectAdapter())
             .registerTypeAdapter(Path.class, new JsonSerializer<Path>() {
                 @Override
                 public JsonElement serialize(Path src, java.lang.reflect.Type typeOfSrc, JsonSerializationContext context) {

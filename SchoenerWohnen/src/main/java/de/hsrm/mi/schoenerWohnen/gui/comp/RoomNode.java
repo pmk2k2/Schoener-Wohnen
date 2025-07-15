@@ -7,6 +7,7 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Floor;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.FurnitureObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Room;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
+import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.MoveRoomCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.ResizeRoomCommand;
 import de.hsrm.mi.schoenerWohnen.controller.MainController;
@@ -138,6 +139,7 @@ public class RoomNode extends Pane {
                 dy = e.getSceneY() - dragStartY;
                 room.move(dx, dy);
                 moveFurnitureInRoom(room, dx, dy); 
+                moveWallObjectsInRoom(room);
                 syncWallsAndHandles();
                 dragStartX = e.getSceneX();
                 dragStartY = e.getSceneY();
@@ -182,6 +184,12 @@ public class RoomNode extends Pane {
             f.setPosition(new Coordinate(p.getX() + (int) dx,
                                         p.getY() + (int) dy));
             mainController.refreshNode(f);
+        }
+    }
+
+    private void moveWallObjectsInRoom(Room room) {
+        for (WallObject wo : room.getWallObjects()) {
+            mainController.refreshNode(wo);
         }
     }
 

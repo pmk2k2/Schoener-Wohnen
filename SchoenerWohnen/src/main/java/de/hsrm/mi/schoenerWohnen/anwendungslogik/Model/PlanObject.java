@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public abstract class PlanObject implements Cloneable{
     UUID id;
-    private UUID roomId;
+    protected UUID roomId;
     Coordinate position;
     String name;
     float breite;
@@ -103,5 +103,9 @@ public abstract class PlanObject implements Cloneable{
     @Override public int hashCode() { return id.hashCode(); }
 
 
-
+    public String getType() {
+        return this instanceof FurnitureObject ? "furniture"
+             : this instanceof WallObject ? "wall"
+             : "unknown";
+    }
 }

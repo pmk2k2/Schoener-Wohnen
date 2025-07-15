@@ -42,6 +42,11 @@ public class MainController {
 
     public void loadProject(String path) {
         projectService.load(path);
+        refreshView();
+
+        if (!getCurrentProject().getFloors().isEmpty() && canvasController != null) {
+        canvasController.showFloor(0);
+        }
     }
 
 
@@ -136,7 +141,13 @@ public class MainController {
     public void refreshView() {
         if (canvasController != null && getCurrentProject() != null) {
             canvasController.setProject(getCurrentProject());
+            if (!getCurrentProject().getFloors().isEmpty()) {
+            canvasController.showFloor(
+                Math.max(0, canvasController.getCurrentFloorIndex())
+            );
+            }
         }
+        
     }
 
 

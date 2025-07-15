@@ -15,7 +15,6 @@ import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.Wall;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.WallObject;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.Commands.RemoveRoomCascadeCommand;
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.FurnitureCatalog;
-import de.hsrm.mi.schoenerWohnen.anwendungslogik.Service.ProjectService;
 import de.hsrm.mi.schoenerWohnen.gui.CanvasPane;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FloorNode;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FurnitureNode;
@@ -119,13 +118,13 @@ public class CanvasController {
         }
     }
 
+
     private void handleWallObjectClick(Node tgt, double x, double y) {
         WallNode wallNode = findWallNode(tgt);
         if (wallNode == null) {
-            showError("Bitte auf eine Wand klicken, um ein Wandobjekt zu platzieren.");
+            showError("Bitte auf eine Wand klicken...");
             return;
         }
-
         Wall wall = wallNode.getWall();
 
         if (currentTool == ToolType.SOCKET) {
@@ -134,32 +133,38 @@ public class CanvasController {
         }
 
         WallObject.Type type = switch (currentTool) {
-            case DOOR -> WallObject.Type.DOOR;
+            case DOOR   -> WallObject.Type.DOOR;
             case WINDOW -> WallObject.Type.WINDOW;
-            default -> null;
+            default     -> null;
         };
-
         if (type == null) return;
 
-        double offset = computeOffsetAlongWall(wall, x, y);
-        WallObject obj = new WallObject("Wandobjekt", 60, new Coordinate((int) x, (int) y), type);
-        obj.setWallId(wall.getId());
-        obj.setWall(wall);               // <<< DAS FEHLTE
-        obj.setOffset(offset); 
+        double breite = 60;
 
-        //mainController.commitFurniture(obj);
-        if (!validateAndShow(obj)) {
-            mainController.removePlanObjekte(obj);
-            return;
-        }
+        double offset = computeOffsetAlongWall(wall, x, y);
+
+        WallObject obj = new WallObject("Wandobjekt", (int)breite, new Coordinate(0,0), type);
+        obj.setWallId(wall.getId());
+        obj.setWall(wall);
+        obj.setOffset(offset);
+
+        Room host = findRoomContainingWall(wall);
+        if (host != null) host.addWallObject(obj);
 
         WallObjectNode node = new WallObjectNode(obj, mainController);
         makeSelectable(node);
         canvas.getChildren().add(node);
         canvas.registerNode(node, obj);
-        
     }
 
+
+
+    public Room findRoomContainingWall(Wall wall) {
+        for (Room r : mainController.getProjectService().getCurrentProject().getRooms()) {
+            if (r.getWalls().contains(wall)) return r;
+        }
+        return null;
+    }
 
 
 
@@ -279,6 +284,8 @@ public class CanvasController {
         canvas.getChildren().add(rn);
         canvas.registerNode(rn, room);
     }
+
+    
 
 
 
@@ -625,8 +632,10 @@ public class CanvasController {
                               ? mainController.validateRoom(r, null)
                               : (model instanceof Wall w)
                                 ? mainController.validateWall(w)
-                              : (model instanceof PlanObject o)
-                                ? mainController.validateFurniture(o)
+                              : (model instanceof FurnitureObject fo)
+                                ? mainController.validateFurniture(fo)
+                              : (model instanceof WallObject wo)
+                                ? null
                                 : List.of();
         if (!v.isEmpty()) {
             mainController.showViolations(v);
@@ -814,29 +823,13 @@ public class CanvasController {
         double x = pos.getX();
         double y = pos.getY();
 
-        ProjectService ps = mainController.getProjectService();
-        Project project = ps.getCurrentProject();
-
-        // 1. Suche in der aktuellen Etage (falls eine ausgewählt ist)
-        Floor currentFloor = getCurrentFloor();
-        if (currentFloor != null) {
-            for (Room room : currentFloor.getRooms()) {
-                if (x >= room.getLeft() && x <= room.getRight()
-                && y >= room.getTop()  && y <= room.getBottom()) {
-                    return room;
-                }
-            }
-        }
-
-        // 2. Fallback: Suche in den "root"-Räumen (ohne Etage)
-        for (Room room : project.getRooms()) {
+        for (Room room : mainController.getProjectService().getCurrentProject().getRooms()) {
             if (x >= room.getLeft() && x <= room.getRight()
             && y >= room.getTop()  && y <= room.getBottom()) {
                 return room;
             }
         }
-
-        return null; // Kein Raum gefunden
+        return null; // если ни одна комната не подходит
     }
 
 

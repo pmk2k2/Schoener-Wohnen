@@ -6,6 +6,7 @@ import java.util.Map;
 
 import de.hsrm.mi.schoenerWohnen.anwendungslogik.Model.PlanObject;
 import de.hsrm.mi.schoenerWohnen.gui.comp.FurnitureNode;
+import de.hsrm.mi.schoenerWohnen.gui.comp.WallObjectNode;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -92,6 +93,8 @@ public class CanvasPane extends Pane {
         Node node = getNodeFor(obj);
         if (node instanceof FurnitureNode fn) {
             fn.refreshFromModel();
+        } else if (node instanceof WallObjectNode won) {
+            won.refreshFromModel();
         }
     }
 

@@ -4,7 +4,6 @@ import java.util.UUID;
 
 public class FurnitureObject extends PlanObject {
     private boolean stackable;
-    private UUID roomId;
 
     public void setStackable(boolean stackable) {
         this.stackable = stackable;

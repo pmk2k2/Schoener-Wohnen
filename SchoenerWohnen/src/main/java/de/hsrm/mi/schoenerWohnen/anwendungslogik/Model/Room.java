@@ -12,6 +12,8 @@ public class Room {
     private double width, height;
     private final List<Wall> walls = new ArrayList<>(4);
     private final List<PlanObject> planObjects = new ArrayList<>();
+    private List<WallObject> wallObjects = new ArrayList<>();
+
 
     double oldLeft, oldTop, oldRight, oldBottom;
 
@@ -172,20 +174,18 @@ public class Room {
     * -----------------------------------------------------------*/
 
     /** Liefert alle WallObjects, die in diesem Raum liegen. */
-    public List<WallObject> getWallObjects() {
-        return planObjects.stream()
-                        .filter(WallObject.class::isInstance)
-                        .map(WallObject.class::cast)
-                        .toList(); 
+    public void addWallObject(WallObject wo) {
+        Objects.requireNonNull(wo);
+        planObjects.add(wo);
+        wo.setRoomId(this.id);
     }
 
-    /** Fügt ein Wandobjekt dem Raum (und nur ihm) hinzu. */
-    public void addWallObject(WallObject obj) {
-        Objects.requireNonNull(obj);
-        if (planObjects.contains(obj)) return;
-
-        planObjects.add(obj);
-        obj.setRoomId(id);
+    /** Gibt alle WallObject-Instanzen im Raum zurück */
+    public List<WallObject> getWallObjects() {
+        return planObjects.stream()
+                        .filter(o -> o instanceof WallObject)
+                        .map(o -> (WallObject)o)
+                        .toList();
     }
 
     /** Entfernt ein Wandobjekt wieder aus dem Raum. */
